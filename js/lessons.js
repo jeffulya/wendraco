@@ -12,13 +12,13 @@ export class Lessons{
      ['Climb',['Drag up. Let go and you keep rising for a moment','Up arrow. Let go and you keep rising for a moment','Left stick up'],'up',()=>{this.a=(this.a||0)+Math.max(0,D.vel.y)/60;return this.a/(11+D.size*3)}],
      ['Dive',['Drag down','Down arrow','Left stick down'],'down',()=>{this.a=(this.a||0)+Math.max(0,-D.vel.y)/60;return this.a/(9+D.size*3)}],
      ['Hurry',['Press and hold a second finger','Hold Space','Hold RT'],'two',()=>{this.a=(this.a||0)+(G.input.surge>.5?1/60:0);return this.a/1.1}],
-     ['Slow down',['Hold the wing button. You turn tighter too','Hold Shift. You turn tighter too','Hold LT. You turn tighter too'],'slow',()=>{this.a=(this.a||0)+(G.input.slow>.5?1/60:0);return this.a/1.1}],
+     ['Slow down',['Hold the wing button, or tap it once to stay slow. You turn tighter too','Hold Shift. You turn tighter too','Hold LT. You turn tighter too'],'slow',()=>{this.a=(this.a||0)+(G.input.slow>.5?1/60:0);return this.a/1.1}],
      ['Pull things in',['Double-tap anywhere','Press F','Press X'],'dbl',()=>P.did==='pull'&&G.phys.wn>1?1:0,()=>this.scatter(16)],
      ['Throw what you carry',['Tap the throw button. Each kind of thing does something different','Press G. Each kind of thing does something different','Click the right stick. Each kind of thing does something different'],'throw',()=>P.did==='throw'?1:0,()=>{if(G.phys.wn<3)this.scatter(12,1)}],
      ['Breathe '+br.split(' ')[0].replace('spark','lightning').replace('dust','stardust').replace('bloom','blossom').replace('bubble','bubbles').replace('wind','wind'),['Hold the breath button. Yours is '+BR[br],'Hold B. Yours is '+BR[br],'Hold B. Yours is '+BR[br]],'breath',()=>{this.a=(this.a||0)+(P.brT>0?1/60:0);return this.a/1.1},()=>this.target()],
-     ['Roll, and rake with your claws',['Flick the second finger sideways. Do it beside something big','Q or E. Do it beside something big','LB or RB. Do it beside something big'],'fr',()=>P.did&&P.did[0]==='r'?1:0,()=>this.target()],
-     ['Whip around',['Flick the second finger down','Press X','Stick down and Y'],'fd',()=>P.did==='whip'?1:0],
-     ['Loop',['Flick the second finger up','Press R','Press Y'],'fu',()=>P.did==='loop'?1:0]];
+     ['Roll',['Flick a second finger sideways, or slide your thumb across the flame or wing button. What you carry flies ahead','Q or E, even while you breathe. What you carry flies ahead','LB or RB, even while you breathe. What you carry flies ahead'],'fr',()=>P.did&&P.did[0]==='r'?1:0,()=>{this.target();if(G.phys.wn<4)this.scatter(10,1)}],
+     ['Whip around',['Flick down. What you carry is slung out in an arc','Press X. What you carry is slung out in an arc','Stick down and Y. What you carry is slung out in an arc'],'fd',()=>P.did==='whip'?1:0],
+     ['Loop',['Flick up. What you carry bursts out all around','Press R. What you carry bursts out all around','Press Y. What you carry bursts out all around'],'fu',()=>P.did==='loop'?1:0]];
     this.next(1)}
   // something to practise on, set down just ahead
   scatter(n,near){const G=this.G,D=G.dragon,L=G.world.L,S=D.size;for(let i=0;i<n;i++){const q=L.tiny[i%L.tiny.length],d=S*(near?5:9)+i*S*.9,o=(Math.random()-.5)*S*10,x=D.pos.x+D.F.x*d+D.R.x*o,z=D.pos.z+D.F.z*d+D.R.z*o,h=L.g?Math.max(G.world.h(x,z)+1.5,D.pos.y-S*3):D.pos.y+(Math.random()-.5)*S*6;const e=G.world.add(q[0],x,h,z,S*(.9+Math.random()*.7),Math.random()*6,q[1]&&q[1][Math.random()*q[1].length|0],{now:1,nl:1,mv:'bob'});G.world.loose.push(e)}}

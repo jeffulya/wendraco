@@ -37,7 +37,8 @@ vec3 haze(vec3 c,vec3 P){vec3 d=P-uCam;float l=length(d);d/=max(l,.001);float f=
 vec3 caus(vec3 P){if(P.y>uWat.x||uWat.y<.5)return vec3(0.);vec2 p=P.xz*.13;float a=0.;for(int i=0;i<2;i++){p=p*1.35+vec2(uT*.22,-uT*.17);vec2 q=fract(p)-.5;vec2 o=h22(floor(p))-.5;a+=smoothstep(.12,.0,abs(length(q-o*.3)-.33));}return uWs*a*.10*smoothstep(uWat.x-90.,uWat.x-1.,P.y);}
 float gA=1.;vec4 outc(vec3 c,float a){c*=uExp;c=c/(1.+max(max(c.r,max(c.g,c.b))-1.,0.)*.55);c=mix(12.92*c,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));return vec4(c,a*gA);}
 // anything that comes between you and the dragon melts away
-void fade(vec3 P){if(uFadeOn<.5)return;vec3 d=uDr-uCam;float L=length(d);d/=L;vec3 q=P-uCam;float t=dot(q,d);if(t>L-uDrR*.38)return;float r=length(q-d*t);float k=smoothstep(uDrR*1.2,uDrR*.8,r*L/max(t+uDrR*.4,.1));k=max(k,smoothstep(uDrR*.55,uDrR*.25,length(q)));if(k>.0){vec2 g=floor(mod(gl_FragCoord.xy,2.));gA=1.-k*.93+(g.x*.5+g.y*.25-.375+.5*g.x*g.y*-.5)*.13;if(gA<.06)discard;}}
+void fadeM(vec3 P,float mg){if(uFadeOn<.5)return;vec3 d=uDr-uCam;float L=length(d);d/=L;vec3 q=P-uCam;float t=dot(q,d);if(t>L-uDrR*mg)return;float r=length(q-d*t);float k=smoothstep(uDrR*1.2,uDrR*.8,r*L/max(t+uDrR*.4,.1));k=max(k,smoothstep(uDrR*.55,uDrR*.25,length(q)));if(k>.0){vec2 g=floor(mod(gl_FragCoord.xy,2.));gA=1.-k*.93+(g.x*.5+g.y*.25-.375+.5*g.x*g.y*-.5)*.13;if(gA<.06)discard;}}
+void fade(vec3 P){fadeM(P,.38);}
 `;
 export const share=o=>Object.assign({},U,o);
 export function mat(vs,fs,o={}){const m=new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:share(o.u||{}),vertexShader:HEAD+(o.def||'')+vs,fragmentShader:HEAD+LIGHT+(o.def||'')+'layout(location=0) out vec4 O;\n'+fs,transparent:!!o.tr,depthWrite:o.dw??!o.tr,depthTest:o.dt??true,side:o.side??T.FrontSide,blending:o.add?T.AdditiveBlending:T.NormalBlending});if(o.a2c)m.alphaToCoverage=true;return m}

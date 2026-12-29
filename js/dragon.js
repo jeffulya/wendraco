@@ -3,8 +3,9 @@ import {T,U,mat,smat} from './gfx.js';
 import {Kit,col} from './shapes.js';
 import {clamp,lerp,damp,sst} from './noise.js';
 import {GIFT,SITES} from './gifts.js';
-export const STAGES=[[0,'hatchling'],[.16,'youngling','Its wings are filling out'],[.38,'fledgling','A longer neck, a longer tail'],[.62,'adult dragon','Broad chest, great wings'],[.86,'elder dragon','As big as it will ever be']];
-export const stageOf=a=>{let i=0;while(i<4&&a>=STAGES[i+1][0]-1e-6)i++;return i};
+import {FORMS,AG,SCALE,formOf,headEx,bodyEx,wings} from './forms.js';
+export const STAGES=FORMS.map((n,i)=>[AG[i],n]);
+export const stageOf=formOf;
 export const NN=26;const P=Math.PI,W='#fffaf0';
 //  len  fat  head span legs neck
 export const PLANS={
@@ -28,16 +29,16 @@ function sculpt(plan,L){
   const head=k.p.length/3;
   at(0,1,0,k=>k.at(0,.12,-.12,{s:hd},k=>{const o={t:1};k.ell(0,.08,-.36,.55,.52,.66,A,{...o,w:20,h:14});const sn=PLANS[plan].sn||1,zz=z=>-.55+(z+.55)*sn;k.ell(0,-.06,zz(-1.02),.40,.29,.60*sn,A,{...o,w:18,h:12});k.ell(0,-.0,zz(-1.36),.31,.24,.30,A,{...o,w:14,h:10});for(const s of[-1,1]){k.ell(s*.15,.19,zz(-1.44),.10,.09,.12,A,{...o,w:9,h:6});k.ell(s*.17,.18,zz(-1.44)-.09,.045,.05,.04,'#2a1a2e',{w:7,h:5});k.ell(s*.36,-.10,-.52,.24,.24,.30,A,o);
       k.cu={...k.cu,g:2,pv:[s*.35*hd,.12+.30*hd,-.12-.62*hd]};k.ell(s*.35,.30,-.66,.235,.27,.235,W,{w:16,h:12,g:1});k.ell(s*.455,.31,-.80,.135,.18,.10,'#20162c',{w:12,h:9,rz:0,ry:s*-.5,g:1.2});k.ell(s*.445,.40,-.88,.05,.055,.035,'#ffffff',{w:7,h:5,e:1});k.ell(s*.35,.44,-.62,.255,.17,.25,A,{...o,rz:s*.35,rx:-.12,w:14,h:9});k.cu={...k.cu,g:0,pv:null};k.ell(s*.33,-.10,zz(-1.12),.10,.07,.10,L.cheek||'#ff9cae',{w:8,h:5})}
-    k.cu={...k.cu,g:1,pv:[0,.12+.38*hd,-.12-.2*hd]};HORN[L.horn]?.(k,{A,B,C,W:Wc,G})}));
+    k.cu={...k.cu,g:1,pv:[0,.12+.38*hd,-.12-.2*hd]};HORN[L.horn]?.(k,{A,B,C,W:Wc,G});k.cu={...k.cu,g:0,pv:null};headEx(k,L)}));
   at(0,2,0,k=>k.at(0,.12,-.12,{s:hd},k=>{const sn=PLANS[plan].sn||1,zz=z=>-.45+(z+.45)*sn;k.ell(0,-.20,zz(-.98),.33,.13,.56*sn,B,{w:16,h:9});k.ell(0,-.12,zz(-.92),.25,.05,.42*sn,'#e0556a',{w:12,h:6});for(const s of[-1,1])k.cone(s*.17,-.15,zz(-1.38),.045,.12,W,{b:0,n:7})}));
   const S=(u,a)=>{const r=prof(u,fat);return[Math.cos(a)*r*.97,Math.sin(a)*r*(Math.sin(a)<0?.96:1.04),r]};
   const put=(u,a,o,f)=>{const[x,y]=S(u,a);at(u,1,0,k=>k.at(x,y,0,{rz:a-P/2,...o},f))},putB=(u,a,o,f)=>{const[x,y]=S(u,a);at.g=4;at.pv=[x,y,0];put(u,a,o,f);at.g=0};
   // legs
   for(const[u,q,z]of[[.31,.92,.1],[.585,1.08,.2]])for(const s of[-1,1]){const r=prof(u,fat);at.g=3;at.pv=[s*r*.66,-r*.42,0];at(u,3,s*(q<1?1:2),k=>k.at(s*r*.66,-r*.42,0,{s:leg*Math.sqrt(fat)*q},k=>{k.ell(s*.06,-.10,.08,.21,.30,.28,A,{t:1});k.ell(s*.10,-.42,.26,.12,.27,.13,A,{t:1,rx:.5});k.ell(s*.10,-.64,.26,.16,.11,.24,C,{});for(let i=-1;i<2;i++)k.cone(s*.10+i*.09,-.66,.06,.045,.16,W,{rx:-P/2,b:0,n:6})}))}
-  at.g=0;COAT[L.skin]?.(k,{A,B,C,W:Wc,G,put,fat,Lb,S});BACK[L.back]?.(k,{A,B,C,W:Wc,G,put:putB,at,fat,S});
+  at.g=0;COAT[L.skin]?.(k,{A,B,C,W:Wc,G,put,fat,Lb,S});BACK[L.back]?.(k,{A,B,C,W:Wc,G,put:putB,at,fat,S});at.g=0;bodyEx(k,L,{put,at,S,NN,TAIL,c:{A,B,C,W:Wc,G}});
   at.g=6;at.pv=[0,0,0];at(1,1,0,k=>k.at(0,0,0,{s:.9+fat*.2},k=>TAIL[L.tail]?.(k,{A,B,C,W:Wc,G})));
   // wings, drawn flat to the right then mirrored in the shader
-  at.g=0;const uw=.30,sp=4.1*span,ch=1.75*Math.sqrt(span);const wingStart=k.p.length/3;k.cu={u:uw*(NN-1),p:4,s:0};WING(k,L.wing,{A,B,C,W:Wc,G,sp,ch});
+  at.g=0;const uw=.30,sp=4.1*span,ch=1.75*Math.sqrt(span);const wingStart=k.p.length/3;k.cu={u:uw*(NN-1),p:4,s:0};WING(k,L.wing,{A,B,C,W:Wc,G,sp,ch});for(const q of wings(k,L,{WING,sp,ch,c:{A,B,C,W:Wc,G}})){k.cu={u:q.u*(NN-1),p:4,s:0};k.at(0,-.03,.15,{s:q.s,ry:-q.ry},b=>WING(b,q.w,{...q.c,sp,ch}))}
   const m=k.done({air:1}),n=m.nv,aU=new Float32Array(n*4),aV=new Float32Array(n*3),aP=new Float32Array(n*4);for(let i=0;i<n;i++){const c=k.u[i]||{u:0,p:1,s:0};if(c.g){aP[i*4]=c.pv[0];aP[i*4+1]=c.pv[1];aP[i*4+2]=c.pv[2];aP[i*4+3]=c.g}aU[i*4]=c.u;aU[i*4+1]=c.p;aU[i*4+2]=c.s;aU[i*4+3]=c.v||0;if(i*3<V.length){aV[i*3]=V[i*3];aV[i*3+1]=V[i*3+1];aV[i*3+2]=V[i*3+2]}else{const x=k.p[i*3],y=k.p[i*3+1],z=k.p[i*3+2];if(c.p===4){aV[i*3]=c.a?.[0]??Math.abs(x)/sp;aV[i*3+1]=clamp((z+.35)/(ch*1.4));aV[i*3+2]=c.f||0}else{aV[i*3]=z-1;aV[i*3+1]=P-Math.acos(clamp(y/Math.max(.05,Math.hypot(x,y)),-1,1));aV[i*3+2]=Math.hypot(x,y)}}}
   // wing twice: once per side
   const src=m.g,cnt=n+(n-wingStart),mk=(a,s,f)=>{const o=new Float32Array(cnt*s);o.set(a);for(let i=wingStart;i<n;i++)for(let j=0;j<s;j++)o[(i-wingStart+n)*s+j]=f(a[i*s+j],j);return o};
@@ -195,7 +196,7 @@ void main(){float kk=vG.x-uWp;if(uWd>.5?kk>0.:kk<=0.)discard;vec3 n=normalize(uF
  }
  if(band>.5){float lu=dot(vC.rgb,vec3(.3,.6,.1));if(vC.a<.5||vPt>3.5)c=mix(c,(vPt>3.5?p3:p0)*(.45+.9*lu),vPt>3.5?.72:.6);c=mix(c,vec3(1.,.97,.9),bedge*.85);}
  if(vGp>4.5&&vGp<5.5){float lu=dot(c,vec3(.3,.6,.1));c=mix(c,uGc*(.30+1.0*lu),.34);em=max(em,uGm);}
- em=max(em,uGw*.12*vC.a);float sh=shadow(vP,n);vec3 o=lit(c,n,vP,mix(1.,sh,.75),clamp(em,0.,1.),max(g,uGo*vC.a));float f=1.-max(dot(n,normalize(uCam-vP)),0.);o+=mix(uSkyH,vec3(1.),.4)*(f*f*f*.42+.035+f*.10);o=mix(o,uFlC*1.2,uFlash*(.35+.65*f));o+=uFlC*smoothstep(.05,.0,abs(kk))*step(.001,uWp)*step(uWp,1.45)*1.2;o=mix(o,vec3(.05,.04,.10),uRk);O=outc(haze(o,vP),1.);}`;
+ em=max(em,uGw*.12*vC.a);float sh=shadow(vP,n);vec3 o=lit(c,n,vP,mix(1.,sh,.75),clamp(em,0.,1.),max(g,uGo*vC.a));float f=1.-max(dot(n,normalize(uCam-vP)),0.);o+=mix(uSkyH,vec3(1.),.4)*(f*f*f*.42+.035+f*.10);o=mix(o,uFlC*1.2,uFlash*(.35+.65*f));o+=uFlC*smoothstep(.05,.0,abs(kk))*step(.001,uWp)*step(uWp,1.45)*1.2;o=mix(o,vec3(.05,.04,.10),uRk);O=outc(mix(o,haze(o,vP),.38),1.);}`;
 function giftGeo(plan,fam,site){const[,fat,hd]=PLANS[plan].b,k=new Kit();k.no=1;const G=GIFT[fam].f,pv=[];SITES[site].p.forEach(([u,deg,sc],i)=>{let x,y,z=0,a=P/2-deg*P/180;if(u<0){x=Math.cos(a)*.42*hd;y=.12+(.10+Math.sin(a)*.50)*hd;z=-.12-.30*hd}else{const r=prof(u,fat);x=Math.cos(a)*r*.97;y=Math.sin(a)*r*(Math.sin(a)<0?.96:1.04)}k.cu={u:Math.max(0,u)*(NN-1),p:1,s:0,pv:[x,y,z]};k.at(x,y,z,{rz:a-P/2,s:sc*1.15},q=>G(q,i))});const m=k.done({air:1}),n=m.nv,aU=new Float32Array(n*4),aV=new Float32Array(n*3),aP=new Float32Array(n*4);for(let i=0;i<n;i++){const c=k.u[i];aU[i*4]=c.u;aU[i*4+1]=1;aP.set([...c.pv,5],i*4)}const g=new T.BufferGeometry(),s=m.g;g.setAttribute('position',new T.BufferAttribute(s.position[0],3));g.setAttribute('normal',new T.BufferAttribute(s.normal[0],3));g.setAttribute('aC',new T.BufferAttribute(s.aC[0],4));g.setAttribute('aX',new T.BufferAttribute(s.aX[0],4));g.setAttribute('aU',new T.BufferAttribute(aU,4));g.setAttribute('aV',new T.BufferAttribute(aV,3));g.setAttribute('aP',new T.BufferAttribute(aP,4));g.setIndex(new T.BufferAttribute(m.i,1));return g}
 const M4=new T.Matrix4(),v1=new T.Vector3(),v2=new T.Vector3(),v3=new T.Vector3(),qq=new T.Quaternion();
 export class Dragon{
@@ -205,10 +206,10 @@ export class Dragon{
   look(plan,L,now){const s=sculpt(plan,L),u={...this.s,uRB:{value:1},uSk:{value:L.skin},uWi:{value:L.wing},uGo:{value:L.gloss||0},uGw:{value:L.glow||0},uFac:{value:L.facet?1:0},uWd:{value:1}};this.tone=L.pal.map(h=>new T.Color(h));this.tone.forEach((h,i)=>u['b'+i]={value:h});const m=new T.Mesh(s.g,mat(DVS,DFS,{side:T.DoubleSide,u})),h=new T.Mesh(s.g,smat(DVS,{side:T.DoubleSide,u}));m.frustumCulled=h.frustumCulled=false;const p={m,h,u,s};
     while(this.parts.length>1||(now&&this.parts.length))this.kill(this.parts.shift());if(this.parts.length)this.parts[0].u.uWd.value=0;this.parts.push(p);this.view.scene.add(m);this.view.shs.add(h);m.visible=h.visible=!this.hidden;this.sg=s.sg;this.sp0=s.sp;this.s.uF2.value.w=s.sp;this.s.uAg.value.y=s.hd;this.wipe=now?9:0;this.s.uFlC.value.set(L.pal[4]);this.L=L;this.plan=plan;this.hd=s.hd;this.shape(this.age)}
   // ---------- growing up. Every proportion slides from hatchling to elder, each kind towards its own adult build
-  shape(a){this.age=a;const A=PLANS[this.plan].ad,e=a*a*(3-2*a),L=(x,y,p=1)=>lerp(x,y,Math.pow(a,p)),G=this.s.uG.value,v=this.s.uAg.value;v.x=L(1.62,A[8],.8);v.z=L(.40,A[0],.95);v.w=L(.62,A[1]);G[1]=L(.22,A[7],1.1);G[2]=L(1.30,.70,.75);G[3]=L(.74,A[6]);G[4]=L(.38,1.30);G[6]=L(.55,1.25);G[7]=L(.42,1.28);
-    this.nk=L(.46,A[3]);this.tl=L(.40,A[2],1.05);this.sp=this.sp0*v.z;this.span=this.sp*2;this.len=this.sg*(7*this.nk+7+11*this.tl);
+  shape(a){this.age=a;{let i=0;while(i<5&&a>=AG[i+1])i++;this.fs=lerp(SCALE[i],SCALE[i+1],clamp((a-AG[i])/(AG[i+1]-AG[i])))}const A=PLANS[this.plan].ad,B=this.L?.bd||{len:1,fat:1,neck:1,tail:1,leg:1,span:1,head:1},big=lerp(1,1.22,a*a),e=a*a*(3-2*a),L=(x,y,p=1)=>lerp(x,y,Math.pow(a,p)),G=this.s.uG.value,v=this.s.uAg.value;v.x=L(1.62,A[8],.8)*lerp(1,B.head,.6)*lerp(1,1.12,a*a);v.z=L(.36,A[0],1.05)*B.span*big;v.w=L(.58,A[1])*lerp(1,B.span,.5)*big;G[1]=L(.22,A[7],1.1);G[2]=L(1.30,.70,.75);G[3]=L(.74,A[6])*B.leg;G[4]=L(.38,1.30);G[6]=L(.55,1.25);G[7]=L(.42,1.28);
+    this.nk=L(.46,A[3])*B.neck*big;this.tl=L(.38,A[2],1.1)*B.tail*big;this.sp=this.sp0*v.z;this.span=this.sp*2;this.len=this.sg*(7*this.nk+7+11*this.tl);
     // chubby belly and stub tail first; deep chest and long lean tail later
-    const b=[1.05,1.12,1.0,1.36,1.18,1.5,1.7],c=[.95,1.02,A[4],A[5],1.12,1.0,.9];for(let i=0;i<NN;i++){const u=i/(NN-1),k=[0,.16,.29,.42,.56,.76,1];let j=0;while(j<5&&u>k[j+1])j++;const t=clamp((u-k[j])/(k[j+1]-k[j])),s=t*t*(3-2*t);this.wn[i]=lerp(lerp(b[j],b[j+1],s),lerp(c[j],c[j+1],s),a)}}
+    const b=[1.05,1.12,1.0,1.36,1.18,1.5,1.7],c=[.95,1.02,A[4],A[5],1.12,1.0,.9];for(let i=0;i<NN;i++){const u=i/(NN-1),k=[0,.16,.29,.42,.56,.76,1];let j=0;while(j<5&&u>k[j+1])j++;const t=clamp((u-k[j])/(k[j+1]-k[j])),s=t*t*(3-2*t);this.wn[i]=lerp(lerp(b[j],b[j+1],s),lerp(c[j],c[j+1],s),a)*lerp(1,B.fat,.8)*lerp(1,1.12,a*a)}}
   // gifts hang on their own small meshes, so a new one never disturbs the rest
   gift(fam,site,now){const g=giftGeo(this.plan,fam,site),u={...this.s,uRB:{value:1},uSk:{value:0},uWi:{value:0},uGo:{value:0},uGw:{value:0},uFac:{value:0},uWd:{value:1},uWp:{value:9},uG:{value:[1,1,1,1,1,0,1,1]}};for(let i=0;i<5;i++)u['b'+i]={value:new T.Color('#fff')};const m=new T.Mesh(g,mat(DVS,DFS,{side:T.DoubleSide,u})),h=new T.Mesh(g,smat(DVS,{side:T.DoubleSide,u}));m.frustumCulled=h.frustumCulled=false;const q={fam,site,m,h,u,s:now||0,v:0,to:now||.6};u.uG.value[5]=q.s;this.gifts.push(q);this.view.scene.add(m);this.view.shs.add(h);m.visible=h.visible=!this.hidden;return q}
   bare(){for(const g of this.gifts){this.view.scene.remove(g.m);this.view.shs.remove(g.h);g.m.geometry.dispose()}this.gifts=[]}
@@ -218,17 +219,19 @@ export class Dragon{
   show(v){this.hidden=!v;for(const p of[...this.parts,...this.gifts])p.m.visible=p.h.visible=v}
   axes(){this.F.set(0,0,-1).applyQuaternion(this.q);this.R.set(1,0,0).applyQuaternion(this.q);this.Up.set(0,1,0).applyQuaternion(this.q)}
   // radius of a ball around the whole animal, and its middle
-  get R0(){return this.size*Math.max(this.len*.5+.5+.5*this.s.uAg.value.x,this.span*.42)}
+  // how big it really is to the world around it
+  get bs(){return this.size*lerp(1,this.fs||1,.7)}
+  get R0(){return this.size*this.fs*Math.max(this.len*.5+.5+.5*this.s.uAg.value.x,this.span*.42)}
   update(dt){
-    const S=this.size,sg=this.sg*S,s=this.s;this.axes();if(this.wipe<1.6){this.wipe+=dt*1.5;if(this.wipe>=1.6)while(this.parts.length>1)this.kill(this.parts.shift())}s.uWp.value=this.wipe>=1.6?9:this.wipe;this.flash=Math.max(0,this.flash-dt*2.4);s.uFlash.value=Math.min(1,this.flash);
+    const S=this.size*this.fs,sg=this.sg*S,s=this.s;this.axes();if(this.wipe<1.6){this.wipe+=dt*1.5;if(this.wipe>=1.6)while(this.parts.length>1)this.kill(this.parts.shift())}s.uWp.value=this.wipe>=1.6?9:this.wipe;this.flash=Math.max(0,this.flash-dt*2.4);s.uFlash.value=Math.min(1.5,this.flash);
     this.sqv+=(-220*this.sq-15*this.sqv)*dt;this.sq=clamp(this.sq+this.sqv*dt,-.3,.35);s.uSz.value=S*(1+this.sq*.35);
-    const da=this.ageT-this.age;if(Math.abs(da)>.0004)this.shape(this.age+da*(1-Math.exp(-dt*1.7)));else if(da)this.shape(this.ageT);for(const g of this.gifts){g.v+=((g.to-g.s)*70-g.v*9)*dt;g.s=Math.max(0,g.s+g.v*dt);g.u.uG.value[5]=g.s*lerp(.8,1.25,this.age)}s.uGc.value.lerp(this.gcT,1-Math.exp(-dt*.7));s.uGm.value=damp(s.uGm.value,this.gmT,.7,dt);const wn=this.wn,gN=sg*this.nk,gT=sg*this.tl;
+    const da=this.ageT-this.age;if(Math.abs(da)>.0004)this.shape(this.age+da*(1-Math.exp(-dt*(this.quick?7:1.7))));else if(da)this.shape(this.ageT);for(const g of this.gifts){g.v+=((g.to-g.s)*70-g.v*9)*dt;g.s=Math.max(0,g.s+g.v*dt);g.u.uG.value[5]=g.s*lerp(.8,1.25,this.age)}s.uGc.value.lerp(this.gcT,1-Math.exp(-dt*.7));s.uGm.value=damp(s.uGm.value,this.gmT,.7,dt);const wn=this.wn,gN=sg*this.nk,gT=sg*this.tl;
     // body roll for tricks is separate so the spine twists into it
     qq.setFromAxisAngle(v1.set(0,0,1),this.spin);const q0=this.q.clone().multiply(qq);v1.set(0,1,0).applyQuaternion(q0);const C=7;// chest joint
     const F=this.F;const bend=this.bank;
     // neck: forward from the chest, leaning into the turn
     let p=v2.copy(this.pos);this.j[C].set(p.x,p.y,p.z,wn[C]);this.up[C].copy(v1);this.d[C].copy(F).negate();
-    for(let i=C-1;i>=0;i--){const t=(C-i)/C;v3.copy(F).addScaledVector(this.R,bend*.38*t).addScaledVector(v1,(.42*Math.sin(t*2.6)+this.lookP*.25*t)*(1-this.fold*.6)).normalize();const q=this.j[i+1];this.j[i].set(q.x+v3.x*gN,q.y+v3.y*gN,q.z+v3.z*gN,wn[i]);this.d[i].copy(v3).negate();this.up[i].copy(v1)}
+    for(let i=C-1;i>=0;i--){const t=(C-i)/C;v3.copy(F).addScaledVector(this.R,bend*.38*t).addScaledVector(v1,(.42*lerp(.35,1.45,this.age)*Math.sin(t*2.6)+this.lookP*.25*t)*(1-this.fold*.6)).normalize();const q=this.j[i+1];this.j[i].set(q.x+v3.x*gN,q.y+v3.y*gN,q.z+v3.z*gN,wn[i]);this.d[i].copy(v3).negate();this.up[i].copy(v1)}
     // tail: every joint is towed by the one before, so turns crack through it like a whip
     for(let i=C+1;i<NN;i++){const t=(i-C)/(NN-1-C),a=this.j[i-1],b=this.j[i],d=this.d[i];if(this.fresh)d.copy(F).negate();else{v3.set(b.x-a.x,b.y-a.y,b.z-a.z).normalize();const k=1-Math.exp(-dt*lerp(30,6.5,t)*(1+this.wind*.8));d.copy(v3).lerp(this.d[i-1],k).normalize();const m=this.d[i-1].dot(d);if(m<.55)d.lerp(this.d[i-1],(.55-m)*.9).normalize()}
       const w=Math.sin(this.ph*.9-i*.42)*(.035+.05*this.fe2)*(1-this.fold*.5)*(.3+t);d.addScaledVector(this.up[i-1],w).normalize();const gl=i<15?sg:gT;this.j[i].set(a.x+d.x*gl,a.y+d.y*gl,a.z+d.z*gl,wn[i]);const U1=this.up[i];if(this.fresh)U1.copy(v1);U1.lerp(this.up[i-1],1-Math.exp(-dt*lerp(40,14,t)));U1.addScaledVector(d,-U1.dot(d)).normalize()}
