@@ -1,0 +1,30 @@
+// Rider match: a small, friendly, one-button game. Rings close; tap as they meet. Any tap does something.
+import {VP} from './screen.js';
+import {T,U} from './gfx.js';
+import {Dragon,PLANS} from './dragon.js';
+import {LANDS} from './lands.js';
+import {clamp,damp,lerp,sst} from './noise.js';
+const FOES=[['Bramble','fluff','forest'],['Cinder','drake','canyon'],['Mistral','serpent','isles'],['Old Undertow','manta','reef'],['Nightshade','shade','city'],['Sir Crumb','thorn','candy'],['Aurelia','gryph','starreef']];
+export const styled=(plan,land,extra)=>{const L=JSON.parse(JSON.stringify(PLANS[plan].look)),d=LANDS[land].dr;Object.assign(L,{pal:d.pal,skin:d.skin,wing:d.wing,horn:d.horn,tail:d.tail,back:d.back,gloss:d.gloss||0,glow:d.glow||0,facet:d.facet||0});return L};
+const EU=new T.Euler(0,0,0,'YXZ');
+export class Battle{
+  constructor(G){this.G=G;this.active=false;this.v=new T.Vector3();this.cp=new T.Vector3();this.c=new T.Vector3()}
+  start(plan){const G=this.G;this.active=true;this.n=0;if(!this.foe)this.foe=new Dragon(G.view);this.me=G.dragon;this.foe.show(true);this.foe.ageT=this.me.ageT=.72;this.me.bare();this.me.marks([],1);this.me.size=this.foe.size=1;this.me.fresh=true;const p=G.dragon.pos;this.c.copy(p);this.c.y=Math.max(p.y,G.world.h(p.x,p.z)+42);G.world.near(this.c.x,this.c.y,this.c.z,46,e=>{if(!e.d.ghost&&!e.d.decor&&e.y+e.d.m.cy*e.s>this.c.y-14)G.world.remove(e)});this.a=0;this.cy=0;this.next()}
+  next(){const[n,sp,l]=FOES[this.n%FOES.length];this.name=n;this.foe.look(sp,styled(sp,l),true);this.foe.fresh=true;this.pal=LANDS[l].dr.pal;this.hm=5;this.hf=3+Math.min(this.n,3);this.maxf=this.hf;this.st='meet';this.t=0;this.turn=0;this.me.lost=this.foe.lost=0;this.G.say(n+' wants a match',2600);this.hud()}
+  hud(){const s=(n,m)=>'●'.repeat(n)+'○'.repeat(Math.max(0,m-n)),e=this.G.el;e.bt.hidden=false;e.bme.textContent=s(this.hm,5);e.bfo.textContent=s(this.hf,this.maxf);e.bnm.textContent=this.name}
+  stop(){this.active=false;this.foe?.show(false);this.G.el.bt.hidden=true;this.G.el.ring.hidden=true;this.me.jaw=0}
+  tap(){if(this.st==='call'&&!this.hit&&this.t>0){this.hit=1;const q=Math.abs(this.k-1);this.q=q<.12?2:q<.3?1:0;this.go()}else if(this.st==='over'&&this.t>1.6){if(this.won)this.n++;this.next()}}
+  go(){this.st='act';this.t=0;this.G.el.ring.hidden=true;this.did=false;this.kind=this.turn>>1&1?(this.turn&4?'spin':'clash'):'breath'}
+  update(dt){const G=this.G,m=this.me,f=this.foe,B=G.bits;this.t+=dt;this.a+=dt*.2;const c=this.c,mine=this.turn%2===0;let gap=9.5,lm=0,lf=0;m.spin=f.spin=0;m.jaw=f.jaw=.1;
+    if(this.st==='meet'){gap=lerp(34,9.5,sst(0,2.2,this.t));if(this.t>2.4){this.st='call';this.t=0;this.k=0;this.hit=0}}
+    else if(this.st==='call'){const T0=1.75-Math.min(this.n,4)*.1;this.k=this.t/T0;if(this.k>1.42){this.q=mine?0:-1;this.go()}}
+    else if(this.st==='act'){const p=clamp(this.t/1.3),A=mine?m:f,O=mine?f:m,cl=mine?m.L.pal:this.pal;if(this.kind!=='breath'){const l=Math.sin(Math.min(1,p*1.25)*Math.PI);mine?lm=l*.6:lf=l*.6}A.jaw=this.kind==='breath'&&p<.75?1:.2;A.spin=this.kind==='spin'?sst(.05,.7,p)*12.566:0;
+      if(this.kind==='breath'&&p<.7){const h=A.j[0];this.v.set(O.pos.x-h.x,O.pos.y-h.y,O.pos.z-h.z).normalize().multiplyScalar(26);B.burst(h.x+this.v.x*.05,h.y,h.z+this.v.z*.05,[cl[2],cl[4],'#ffffff'],{n:3,sp:3,s:.5,k:[5,3,7][Math.random()*3|0],l:.6,g:0,dr:.3,gr:.8,e:.7,v:[this.v.x,this.v.y,this.v.z]})}
+      if(p>.42&&!this.did){this.did=true;const x=O.pos.x,y=O.pos.y,z=O.pos.z;if(mine){this.hf=Math.max(0,this.hf-(this.q===2?2:1));B.burst(x,y,z,m.L.pal,{n:44,sp:14,s:.35,k:3,l:1,g:8,e:.7});f.flash=1;f.sqv+=6;G.audio.hit(.6+this.q*.3);G.say(['Hit','Good hit','Great hit'][this.q],900);G.play.shake(.3+this.q*.2)}
+        else{const g=this.q<0?0:this.q+1;if(g){m.flash=.7;B.burst(x,y,z,m.L.pal[4],{n:1,sp:0,s:3,k:6,l:.6,g:0,gr:1.4,flat:0,e:1});G.audio.hit(.4);G.say(g===3?'Perfect shield':'Blocked',900);if(g===3)this.hf=Math.max(0,this.hf-1)}else{this.hm=Math.max(0,this.hm-1);B.burst(x,y,z,this.pal,{n:30,sp:12,s:.3,k:3,l:.9,g:8,e:.6});m.flash=.6;m.sqv+=6;G.audio.hit(.7);G.play.shake(.4);G.say('Oof',800)}}this.hud()}
+      if(p>=1){if(!this.hf||!this.hm){this.st='over';this.t=0;this.won=!this.hf;(this.won?f:m).lost=1;G.audio.grow();G.say(this.won?this.name+' bows and flies home':'You bow. Good match',2600);if(this.won)for(let i=0;i<4;i++)B.burst(m.pos.x,m.pos.y+3,m.pos.z,LANDS.garden.dr.pal,{n:30,sp:16,s:.4,k:[3,7][i%2],l:2,g:5})}else{this.turn++;this.st='call';this.k=0;this.hit=0;this.t=-.35}}}
+    else{gap=9.5+Math.max(0,this.t-1.2)*9;if(this.t>3)G.hint(this.won?'Tap for the next rider':'Tap to try again')}
+    const cs=Math.cos(this.a),sn=Math.sin(this.a),b=Math.sin(U.uT.value*.9);const put=(d,s,l,ph)=>{const r=gap*(1-l*1.45);d.pos.set(c.x+cs*r*s,c.y+b*s+Math.sin(U.uT.value*1.3+ph)*.5,c.z+sn*r*s);let y=Math.atan2(cs*s,sn*s);if(d.lost)y+=sst(1.2,2.2,this.t)*Math.PI;d.yaw=y;d.pitch=d.lost?-.5*Math.sin(clamp(this.t/1.1)*3.14):.1;d.q.setFromEuler(EU.set(d.pitch,y,0));d.amp=.75;d.ph+=dt*6.5;d.fold=l*.3;d.lookP=-.1;d.lookY=0;d.wrap=0;d.flare=.2;d.bank=0;d.wind=.2;d.leg=-.2;d.update(dt)};put(m,1,lm,0);put(f,-1,lf,2);
+    const cam=G.view.cam,por=cam.aspect<1,R=por?34:21,va=this.a-(por?.7:1.2)+Math.sin(U.uT.value*.13)*.2,px=c.x+Math.cos(va)*R,pz=c.z+Math.sin(va)*R,py=Math.max(c.y+(por?11:5),G.world.h(px,pz)+3);if(!this.cy){this.cp.set(px,py,pz);this.cy=1}const k=1-Math.exp(-dt*2.4);this.cp.x+=(px-this.cp.x)*k;this.cp.y+=(py-this.cp.y)*k;this.cp.z+=(pz-this.cp.z)*k;cam.position.copy(this.cp);cam.fov=por?66:54;cam.updateProjectionMatrix();cam.lookAt(c.x,c.y,c.z);cam.updateMatrixWorld();U.uDr.value.copy(c);U.uDrR.value=9;U.uUnder.value=0;
+    const el=G.el.ring;if(this.st==='call'&&this.t>0){this.v.copy((mine?f:m).pos).project(cam);el.hidden=false;el.dataset.w=mine?'Strike':'Guard';const s=lerp(3.1,1,clamp(this.k))-(this.k>1?(this.k-1)*.9:0);el.style.transform=`translate(${(this.v.x*.5+.5)*VP.w}px,${(.5-this.v.y*.5)*VP.h}px)`;el.firstElementChild.style.transform=`translate(-50%,-50%) scale(${s})`;el.classList.toggle('now',Math.abs(this.k-1)<.13)}else el.hidden=true;return c}
+}
