@@ -77,8 +77,8 @@ export class Play{
     this.flow=Math.max(0,this.flow-dt*(this.recent>0?.05:.16));this.recent=Math.max(0,this.recent-dt*.8);
     const wat=U.uWat.value.y>.5?U.uWat.value.x:-1e5,sub=p.y<wat-S*.3;
     // ---- turning: instant to start, instant to stop
-    const nim=(1+1.05*sl)*(1-.16*sg)*Math.pow(S,-.06),inv=Math.cos(D.pitch)>=0?1:-1,hv=lerp(1.25,.82,D.age),tw=-ix*3.15*nim*inv*(1+.22*Math.abs(ix));// quick to bite, slow to let go: the turn swings on after you release
-    D.wy=damp(D.wy||0,tw,(Math.abs(ix)>.06?(tw*(D.wy||0)<0?13:9.5):3.55)*hv+sl*5,dt);const tr=this.trick;if(!tr||tr.n[0]==='r'||tr.n==='drill')D.yaw+=D.wy*dt;let roll=(D.wy/(3.6*nim))*inv*(1.18+.28*sl+.12*sg);roll=clamp(roll,-1.5,1.5);
+    const nim=(1+1.05*sl)*(1-.16*sg)*Math.pow(S,-.06),inv=Math.cos(D.pitch)>=0?1:-1,se=I.sens||1,st1=Math.pow(se,.6),hv=lerp(1.25,.82,D.age)*Math.pow(se,.8),tw=-ix*3.15*st1*nim*inv*(1+.22*Math.abs(ix));// quick to bite, slow to let go: the turn swings on after you release
+    D.wy=damp(D.wy||0,tw,(Math.abs(ix)>.06?(tw*(D.wy||0)<0?13:9.5):3.55)*hv+sl*5,dt);const tr=this.trick;if(!tr||tr.n[0]==='r'||tr.n==='drill')D.yaw+=D.wy*dt;let roll=(D.wy/(3.6*nim*Math.sqrt(st1)))*inv*(1.18+.28*sl+.12*sg);roll=clamp(roll,-1.5,1.5);
     if(!tr){
       {if(Math.cos(D.pitch)<0){D.pitch=Math.PI*Math.sign(D.pitch)-D.pitch;D.yaw+=Math.PI;D.spin+=Math.PI*(ix>0?-1:1)}
         const act=Math.abs(iy)>.06;let tp=act?iy*(iy>0?1.32:1.34):0,ur=0;
@@ -86,7 +86,7 @@ export class Play{
         if(L.g){const ah=1.0+S*.75;let need=-9;const v=Math.max(this.speed,14);for(let k=1;k<5;k++){const la=.09+k*.15,h=W.h(p.x+this.vel.x*la,p.z+this.vel.z*la)+ah,dy=h-p.y;if(dy>-3)need=Math.max(need,Math.atan2(dy+2+S*.4,v*la))}if(!L.deep&&wat>-1e4&&iy>-.35){const dy=wat+S*1.0-p.y;if(dy>-1.5&&!sub)need=Math.max(need,Math.atan2(dy+1.5,v*.35))}if(need>-8&&need>D.pitch-.05&&need>tp){tp=Math.min(need*1.1,1.3);ur=1}if(sub&&iy>-.2&&!L.deep)tp=Math.max(tp,.5);const c=W.ceil(p.x+this.vel.x*.3,p.z+this.vel.z*.3)-S*1.6;if(p.y+this.vel.y*.3>c)ur=1,tp=Math.min(tp,-Math.atan2(p.y+this.vel.y*.3-c+2,v*.3))}
         const lim=L.g?(L.ceil?1e4:620+S*60):330;if(p.y>lim)ur=1,tp=Math.min(tp,-(p.y-lim)*.02);if(!L.g&&p.y<-330)ur=1,tp=Math.max(tp,(-330-p.y)*.02);
         // held, the nose swings up with some heft; let go and it carries on, then eases level
-        D.wp=ur?damp(D.wp||0,clamp((tp-D.pitch)*9.5,-4.6,4.6),20,dt):act?damp(D.wp||0,clamp((tp-D.pitch)*6.2,-3.5,3.5),9.5*hv,dt):damp(D.wp||0,clamp(-D.pitch*1.55,-1.1,1.1),2.15*hv,dt);D.pitch=clamp(D.pitch+D.wp*dt,-1.5,1.5)}
+        D.wp=ur?damp(D.wp||0,clamp((tp-D.pitch)*9.5,-4.6,4.6),20,dt):act?damp(D.wp||0,clamp((tp-D.pitch)*6.2*st1,-3.5*st1,3.5*st1),9.5*hv,dt):damp(D.wp||0,clamp(-D.pitch*1.55,-1.1,1.1),2.15*hv,dt);D.pitch=clamp(D.pitch+D.wp*dt,-1.5,1.5)}
       if(D.pitch>Math.PI)D.pitch-=2*Math.PI;if(D.pitch<-Math.PI)D.pitch+=2*Math.PI;D.spin=Math.abs(D.spin)<.002?0:D.spin*Math.exp(-dt*9)}
     let side=0,kick=1,wrap=0,flare=sl*.9*(1-sg);
     if(tr){tr.t+=dt;const u=clamp(tr.t/tr.T),e=ease(u);
@@ -191,7 +191,7 @@ void main(){float r=length(vU);if(r>1.)discard;float a=atan(vU.y,vU.x),t=uT;floa
     I.look[0]*=Math.exp(-dt*(Math.abs(I.x)>.1?2.5:.25));I.look[1]*=Math.exp(-dt*.6);const lk=I.look;
     // middle of the animal
     const m=this.tg[0].set(0,0,0);for(const i of[0,7,13,19,25])m.add(t2.set(D.j[i].x,D.j[i].y,D.j[i].z));m.multiplyScalar(.2);
-    let ty=D.yaw;if(this.trick&&this.trick.n==='whip')ty=this.trick.y0+this.trick.s*Math.PI*ease(clamp(this.trick.t/this.trick.T));if(Math.cos(D.pitch)<0&&!this.trick)ty+=Math.PI;let dy=ty-this.camYaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));this.camYaw+=dy*(1-Math.exp(-dt*(this.trick&&this.trick.n==='whip'?5.5:Math.abs(I.x)>.2?4.6:3.6)));if(this.fin)this.camYaw+=dt*.55;
+    let ty=D.yaw;if(this.trick&&this.trick.n==='whip')ty=this.trick.y0+this.trick.s*Math.PI*ease(clamp(this.trick.t/this.trick.T));if(Math.cos(D.pitch)<0&&!this.trick)ty+=Math.PI;let dy=ty-this.camYaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));this.camYaw+=dy*(1-Math.exp(-dt*(this.trick&&this.trick.n==='whip'?5.5:(Math.abs(I.x)>.2?4.6:3.6)*Math.max(1,Math.pow(I.sens||1,.6)))));if(this.fin)this.camYaw+=dt*.55;
     let cp=(por?.46:.40)+(this.trick&&this.trick.n==='loop'?0:-clamp(D.pitch,-1,1)*.62);if(this.tun)cp=.2;this.camP=damp(this.camP,cp,5,dt);
     // far enough to hold the whole dragon, with sky and land around it
     const hv=this.fov*Math.PI/360,hh=Math.atan(Math.tan(hv)*c.aspect),half=Math.min(hv*.92,hh),R=D.R0,shr=lerp(por?2.45:1.95,por?.98:1.0,Math.pow(D.age,.8)),D0=R/Math.sin(half)*shr*(1+(this.spd||0)*.10)*(this.fin?1.9:1)*(this.tun?.9:1)*(I.zoom||1);this.camD=snap?D0:damp(this.camD,D0,3.2,dt);

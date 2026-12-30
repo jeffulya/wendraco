@@ -5,7 +5,7 @@ import {PLANS} from './dragon.js';
 const BR={fire:'fire. It chars things, and flowers grow back',frost:'frost. Frozen things shatter, and water turns to ice',bloom:'blossom. It makes things grow and flower',bubble:'bubbles. They lift things into the air',spark:'lightning. It leaps from one thing to the next',wind:'a gale. It sends everything flying',dust:'stardust. It turns things into other things'};
 export class Lessons{
   constructor(G){this.G=G;this.on=0;const $=i=>document.getElementById(i);this.el=$('less');this.t=$('ltxt');this.k=$('lkey');this.h=$('lhand');this.b=$('lbar2');$('lskip').onclick=()=>this.stop(1)}
-  start(){const G=this.G,P=G.play;this.on=1;this.h.hidden=false;this.i=-1;this.el.hidden=false;const D=G.dragon;let y0=0,yw=0;const br=PLANS[P.run.plan].breath;
+  start(){const G=this.G,P=G.play;G.shutSay();this.on=1;this.h.hidden=false;this.i=-1;this.el.hidden=false;const D=G.dragon;let y0=0,yw=0;const br=PLANS[P.run.plan].breath;
     // text for touch, keys, controller; the gesture to show; what counts as done
     this.L=[
      ['Turn left and right',['Drag your thumb sideways','Left and right arrows','Left stick'],'drag',()=>{this.a=(this.a||0)+(D.wy<-.9?1:0);this.c=(this.c||0)+(D.wy>.9?1:0);return Math.min(1,this.a/22)*.5+Math.min(1,this.c/22)*.5}],
