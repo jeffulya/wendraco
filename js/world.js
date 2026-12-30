@@ -1,6 +1,6 @@
 // Builds whichever land you are in around you, and keeps every object in it springy.
 import {T,U,mat,smat} from './gfx.js';
-import {TH,build} from './things.js';import './things2.js';import './things3.js';import './things4.js';
+import {TH,build} from './things.js';import './things2.js';import './things3.js';import './things4.js';import './things5.js';
 import {LANDS} from './lands.js';
 import {rng,hash2,clamp,lerp,sst,damp,seed} from './noise.js';
 import {col} from './shapes.js';
@@ -27,7 +27,7 @@ void main(){vec3 p=position,n=normal;float k=uT-iC.w,s=iA.w*(k<1.2?1.-exp(-7.*k)
 const OFS=`in vec3 vP,vN;in vec4 vC;in vec2 vX;in float vL;flat in float vFx;uniform float uChg;
 void main(){fade(vP);vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 c=vC.rgb;if(uChg>0.){float g=paintAt(vP).g*uChg;c=mix(c,c.gbr*1.05+.03,smoothstep(.2,.7,g));}
  float em=vC.a,gl=vX.x;if(vFx>.5){float l=dot(c,vec3(.3,.6,.1)),q=vn(vP.xz*.9+vP.y*.7);if(vFx<1.5){c=mix(vec3(.09,.07,.09),vec3(.28,.2,.2),l);float e2=smoothstep(.55,.75,q)*(.6+.4*sin(uT*9.+q*20.));c=mix(c,vec3(1.,.42,.08),e2);em=max(em*.2,e2);}else if(vFx<2.5){c=mix(vec3(.55,.82,.98),vec3(1.),l*.6+.3*q);gl=1.6;em=max(em,.18);}else if(vFx<3.5){c=mix(c,vec3(1.,.55,.75),.25);c=mix(c,q>.5?vec3(1.,.85,.3):vec3(1.),smoothstep(.62,.66,q));}else{c=mix(c,vec3(.6,.95,1.),.35);em=max(em,.45+.4*sin(uT*30.+q*9.));}}
- float sh=shadow(vP,n);vec3 o=lit(c,n,vP,sh,em,gl);o+=c*caus(vP)*max(n.y,0.)*3.;O=outc(haze(o,vP),1.);}`;
+ float sh=shadow(vP,n);vec3 o=lit(c,n,vP,sh,em,gl);o+=c*caus(vP)*max(n.y,0.)*3.;O=outc(haze(o,mix(vP,uCam,.6*smoothstep(.8,.9,em))),1.);}`;
 const BFS=`in vec3 vP,vN;in vec4 vC;in vec2 vX;in float vL;
 void main(){vec3 n=normalize(vN),v=normalize(uCam-vP);float d=abs(dot(n,v));float f=1.-d;float h=f*2.6+vX.y*3.+n.y*.6+sin(uT*.7+vX.y*20.)*.2;vec3 ir=.55+.45*cos(6.283*(h+vec3(0.,.33,.67)));vec3 r=reflect(-v,n);float s=smoothstep(.93,.96,dot(r,normalize(uL+vec3(.0,.25,0.))))+.7*smoothstep(.975,.99,dot(r,normalize(vec3(-uL.x,uL.y*.6,-uL.z))));float a=.07+.75*pow(f,2.2)+s;vec3 c=mix(ir*(.55+uSkyH*.6),vec3(1.),.25)+s;O=outc(haze(c,vP),clamp(a,0.,.95));}`;
 export const objU={uChg:{value:0}};
@@ -65,10 +65,10 @@ void main(){vec2 u=vU,q=u*vB.xy;int k=int(vB.z+.5);float w=fwidth(q.x)+fwidth(q.
  else if(k==7){vec2 g=q/sc*5.;vec2 i=floor(g);vec2 h=h22(i+vH.w*7.);float r=length(fract(g)-.5-(h-.5)*.6);float s=smoothstep(.10*h.x*h.x+w*.6,.0,r)*step(.4,h.y)*smoothstep(.2,.05,w/sc);float r2=length(q)/sc;float sw=vn(vec2(atan(q.y,q.x)*1.6+r2*5.-uT*.6,r2*4.));c=mix(vec3(.10,.05,.32),mix(vC,vD,sw),smoothstep(.35,.9,sw))+s*1.4;a=.9;em=1.;}
  else if(k==8){float r=length(q)/sc;float sp=fract(atan(q.y,q.x)/6.283*3.+r*2.2-uT*.25);c=mix(vC,vD,smoothstep(.45,.5,sp)*smoothstep(1.,.95,sp));em=.85;a=.95;}
  else{float r=length(q)/sc;float y=u.y*.5+.5;vec3 sk=mix(vD,vC,smoothstep(.1,1.,y));float sw=sin(r*16.-uT*2.6+vn(u*3.+uT*.3)*3.);float v=1.-abs(dot(normalize(vN),normalize(uCam-vP)));vec3 ir=.6+.4*cos(6.283*(r*1.2+u.y*.4+uT*.12+vec3(0.,.33,.67)));c=mix(sk,ir,.22+.25*smoothstep(.5,1.,r));c+=smoothstep(.93,1.,sw)*.35+smoothstep(.88,.97,r)*.8;a=.86;em=1.;}
- vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;c+=edge*.5;vec3 o=em>=1.?c*1.05:lit(c,n,vP,1.,em,0.);O=outc(haze(o,vP),clamp(a+edge*.4,0.,1.));}`;
+ vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;c+=edge*.5;vec3 o=em>=1.?c*1.05:lit(c,n,vP,1.,em,0.);O=outc(haze(o,k>8?mix(vP,uCam,.7):vP),clamp(a+edge*.4,0.,1.));}`;
 class Films{
   constructor(W){this.cap=160;this.n=0;this.o=[];const g=this.g=new T.InstancedBufferGeometry(),pl=new T.PlaneGeometry(2,2,14,14);g.setAttribute('position',pl.attributes.position);g.setIndex(pl.index);this.a=new Float32Array(this.cap*24);this.b=new T.InstancedInterleavedBuffer(this.a,24);this.b.setUsage(T.DynamicDrawUsage);['iA','iQ','iB','iH','iC','iD'].forEach((k,i)=>g.setAttribute(k,new T.InterleavedBufferAttribute(this.b,4,i*4)));g.instanceCount=0;const m=new T.Mesh(g,mat(FVS,FFS,{tr:1,side:T.DoubleSide,u:{uDv:{value:new T.Vector3()}}}));m.frustumCulled=false;m.renderOrder=62;W.scene.add(m)}
-  add(f){if(this.n>=this.cap)return null;f.i=this.n++;this.o[f.i]=f;f.t0=-1;f.sd=Math.random();f.hx=f.hy=0;f.dir=1;this.put(f);this.g.instanceCount=this.n;return f}
+  add(f){if(this.n>=this.cap-(f.k===9?0:8))return null;f.i=this.n++;this.o[f.i]=f;f.t0=-1;f.sd=Math.random();f.hx=f.hy=0;f.dir=1;this.put(f);this.g.instanceCount=this.n;return f}
   put(f){this.a.set([f.x,f.y,f.z,1,...f.q,f.w,f.h,f.k,f.c?1:0,f.hx,f.hy,f.t0,f.sd,...f.c0,0,...f.c1,f.dir],f.i*24);this.b.needsUpdate=true}
   del(f){if(!f||f.i<0)return;const l=this.o[--this.n];if(l!==f){this.o[f.i]=l;l.i=f.i;this.put(l)}this.o.length=this.n;f.i=-1;this.g.instanceCount=this.n}
 }
@@ -196,7 +196,7 @@ export class World{
   wake(e){this.awake.add(e)}
   push(e,x,z,q=0){e.vx+=x;e.vz+=z;e.vq+=q;this.awake.add(e)}
   springs(dt){for(const e of this.awake){const f=e.d.flex||0,k=lerp(260,38,Math.min(1,f)),c=lerp(13,3.0,Math.min(1,f));e.vx+=(-k*e.lx-c*e.vx)*dt;e.vz+=(-k*e.lz-c*e.vz)*dt;e.lx+=e.vx*dt;e.lz+=e.vz*dt;const l=Math.hypot(e.lx,e.lz),m=.12+f*1.0;if(l>m){e.lx*=m/l;e.lz*=m/l}e.vq+=(-190*e.sq-9*e.vq)*dt;e.sq=clamp(e.sq+e.vq*dt,-.45,.5);if(l<.002&&Math.abs(e.sq)<.002&&Math.abs(e.vx)+Math.abs(e.vz)+Math.abs(e.vq)<.02){e.lx=e.lz=e.vx=e.vz=e.sq=e.vq=0;this.awake.delete(e)}if(e.i>=0)e.pool.put(e)}}
-  flush(cam,S,R){PM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);FR.setFromProjectionMatrix(PM);C0.setFromMatrixPosition(cam.matrixWorld);const tri=this.tri||0;const goal=this.view.lite?450000:850000;this.mk=clamp((this.mk||1)*(tri>goal*1.6?1.12:tri>goal?1.03:tri<goal*.8?.985:1),1,this.view.lite?40:30);const mn=(this.view.lite?2.2e-5:9e-6)*this.mk;let tn=0;for(const k in this.pools){const p=this.pools[k];if(p.n){p.flush(FR.planes,C0,S,R,mn,1+(this.mk-1)*.5);tn+=(p.g.instanceCount+p.g2.instanceCount)*(p.d.m.i.length/3)}}this.tri=tn}
+  flush(cam,S,R){PM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);FR.setFromProjectionMatrix(PM);C0.setFromMatrixPosition(cam.matrixWorld);const tri=this.tri||0;const goal=this.view.lite?450000:850000;this.mk=clamp((this.mk||1)*(tri>goal*1.6?1.12:tri>goal?1.03:tri<goal*.8?.985:1),1,this.view.lite?70:60);const mn=(this.view.lite?2.2e-5:9e-6)*this.mk;let tn=0;for(const k in this.pools){const p=this.pools[k];if(p.n){p.flush(FR.planes,C0,S,R,mn,1+(this.mk-1)*.5);tn+=(p.g.instanceCount+p.g2.instanceCount)*(p.d.m.i.length/3)}}this.tri=tn}
   update(dt,p,S,ms=2.2){this.S=S;this.ground(p.x,p.z,ms);const n=this.crowd(p.x,p.z,ms);this.grass(p.x,p.z,ms*.7);this.springs(Math.min(dt,.025));return n+this.tq.length}
 }
 const L0=(w,x,z)=>w.L.g?Math.max(w.h(x,z),w.L.deep?-1e4:w.L.water?w.L.water.y:-1e4):-1e4;

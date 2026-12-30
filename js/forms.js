@@ -5,7 +5,7 @@ import {clamp,lerp} from './noise.js';
 const P=Math.PI,W='#fffaf0';
 export const FORMS=['hatchling','nestling','youngling','fledgling','grown dragon','great dragon','elder dragon'];
 export const AG=[0,.17,.34,.52,.70,.86,1];               // how adult each form's build is
-export const SCALE=[.74,.90,1.08,1.28,1.52,1.82,2.25];  // how big each form stands
+export const SCALE=[.74,.90,1.08,1.29,1.56,1.94,2.75];  // how big each form stands
 export const NEED=[0,.045,.14,.27,.41,.56,.71];           // how far through a journey before it can happen
 export const formOf=a=>{let b=0,d=9;AG.forEach((x,i)=>{const e=Math.abs(x-a);if(e<d){d=e;b=i}});return b};
 // what each influence grows: two colours, and the parts it favours
@@ -41,7 +41,7 @@ export function evolve(look,form,aff){
   else if(form===3){L.wing=any(A.wing);new1(BODY,b);if(R()<.5)L.horn=any(B.horn)}
   else if(form===4){L.skin=any(A.skin);L.back=any(A.back);new1(BODY,a);new1(HEAD,b);add('spurs',b)}
   else if(form===5){add('wing2',a,{w:any(R()<.5?A.wing:[L.wing])});if(R()<.55)L.tail=any(B.tail);if(R()<.7)add('tails',b,{k:any(B.tail)});new1(BODY,b);L.glow=Math.max(L.glow||0,.35)}
-  else{add('crown',a);add('wing3',b,{w:any(R()<.5?B.wing:[L.wing])});if(!has('tails'))add('tails',b,{k:any(B.tail)});add('mantle',b);new1(BODY,a);new1(HEAD,b);L.glow=Math.max(L.glow||0,.75);if(R()<.6)L.skin=any(B.skin)}
+  else{add('crown',a);add('wing3',b,{w:any(R()<.5?B.wing:[L.wing])});if(!has('tails'))add('tails',b,{k:any(B.tail)});add('mantle',b);add('light',a);new1(BODY,a);new1(HEAD,b);L.glow=Math.max(L.glow||0,.75);if(R()<.6)L.skin=any(B.skin)}
     // what is already there grows with you
   for(const q of ex)if(q.f<form)q.s*=rr(1.05,1.2);
   return L}
@@ -68,4 +68,4 @@ export function bodyEx(k,L,x){const z=.70+.10*(L.form||0),{put,at,S,NN,WING,TAIL
   else if(q.t==='tails'){// extra tails, each bead tied to its own joint so they stream and lash with the real one
    const n=q.f>5&&q.n>.4?2:1,U0=.60;for(const s of[-1,1])for(let m=0;m<n;m++){for(let i=0;i<15;i++){const t=i/14,u=lerp(U0,1,t),r0=S(U0,0)[2],off=t*t*(1.0+.55*q.a+.7*m)*z;at(u,1,0,b=>{const y=off*(.35+.5*m)*(q.b-.3);b.ell(s*off,y,0,r0*(1-t*.80)*.72,r0*(1-t*.80)*.72,.26+.1*(1-t),t>.55?f[0]:c.A,{t:t>.55?0:1,w:9,h:7})})}at(1,1,0,b=>b.at(s*(1.0+.55*q.a+.7*m)*z,(1.0+.55*q.a+.7*m)*z*(.35+.5*m)*(q.b-.3),.1,{s:.62*z},w=>TAIL[q.k]?.(w,{...c,C:f[0],G:f[2]})))}}
  }}
-export function wings(k,L,x){const{WING,sp,ch,c,NN}=x,out=[];for(const q of L.ex||[])if(q.t==='wing2'||q.t==='wing3'){const two=q.t==='wing2',s=(two?.66:.46)*(.92+.16*q.a);out.push({u:two?.47:.64,ry:two?.22:.42,s,w:q.w,c:{...c,W:q.c[0],C:q.c[2],A:c.A}})}return out}
+export function wings(k,L,x){const{WING,sp,ch,c,NN}=x,out=[];for(const q of L.ex||[])if(q.t==='light')out.push({u:.36,s:1,ry:.04,w:20,c:{...c,W:q.c[2],C:q.c[0],A:c.A}});else if(q.t==='wing2'||q.t==='wing3'){const two=q.t==='wing2',s=(two?.66:.46)*(.92+.16*q.a);out.push({u:two?.47:.64,ry:two?.22:.42,s,w:q.w,c:{...c,W:q.c[0],C:q.c[2],A:c.A}})}return out}
