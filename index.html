@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Slow Dragon</title>
+<title>Wendraco</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#4fb4f7">
 <link rel="manifest" href="manifest.webmanifest">
@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Slow Dragon">
+<meta name="apple-mobile-web-app-title" content="Wendraco">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>@font-face{font-family:Grandstander;font-weight:600;font-display:swap;src:url(fonts/grandstander-600.woff2) format('woff2')}@font-face{font-family:Grandstander;font-weight:800;font-display:swap;src:url(fonts/grandstander-800.woff2) format('woff2')}@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(fonts/nunito-600.woff2) format('woff2')}@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(fonts/nunito-800.woff2) format('woff2')}</style>
 <style>
@@ -73,7 +73,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
 @container(orientation:landscape){#title{justify-content:flex-start;align-items:center;padding:12px max(4cqw,16px)}#title h1{left:auto;right:4cqw;text-align:right;font-size:clamp(38px,min(8.5cqw,calc(42cqw/5.6)),92px)}#card{width:min(430px,50cqw)}}
 @container(orientation:landscape) and (max-height:430px){#card{gap:6px;padding:10px}#sl{display:none}.main,#bcont{min-height:46px;padding:9px 26px 7px;font-size:20px}#ln{font-size:14px}#sn{font-size:23px}}
 </style>
-<section id="title" class="lay" hidden><h1>Slow Dragon</h1><div id="card">
+<section id="title" class="lay" hidden><h1>Wendraco</h1><div id="card">
   <div id="who"><button id="bprev" aria-label="Previous creature">&#8249;</button><div><div id="sn"></div><p id="sl"></p></div><button id="bnext" aria-label="Next creature">&#8250;</button></div>
   <div class="seg" role="group" aria-label="Journey" id="lens"><button data-len="mountain">Mountains</button><button data-len="space">Stars</button><button data-len="dream">Dreamland</button><button data-len="free">Free flight</button></div>
   <div class="seg" role="group" aria-label="Dragon size" id="sizes" hidden><button data-pick=".9">Tiny</button><button data-pick="1.8">Small</button><button data-pick="3.2">Big</button><button data-pick="5.4">Giant</button></div>
@@ -113,7 +113,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
 #ring{position:fixed;left:0;top:0;pointer-events:none}#ring i,#ring::before{content:'';position:absolute;width:128px;height:128px;border-radius:50%;border:6px solid #fff;transform:translate(-50%,-50%)}#ring::before{border:12px solid #ffd23f}#ring.now::before{border-color:#fff;background:#ffd23f88}#ring::after{content:attr(data-w);position:absolute;top:82px;transform:translateX(-50%);color:#fff;font:800 28px var(--d);text-shadow:0 2px 0 #2b2348}</style>
 <div id="bt" hidden><span id="bme" aria-label="You"></span><span id="bnm"></span><span id="bfo" aria-label="Them"></span></div>
 <div id="ring" hidden><i></i></div>
-<div id="load"><div>Slow Dragon<i id="lbar"></i><p id="lmsg">Setting out the toys</p></div></div>
+<div id="load"><div>Wendraco<i id="lbar"></i><p id="lmsg">Setting out the toys</p></div></div>
 <script type="module" src="js/main.js"></script>
 <div id="inst" hidden><p><b>Keep it on your phone.</b> <span id="insth"></span></p><button id="instx">Got it</button></div>
 <style>#inst{position:fixed;left:12px;right:12px;top:calc(var(--st) + 86px);margin:auto;max-width:420px;background:#fffaf0;border-radius:20px;padding:14px 16px;display:grid;gap:10px;z-index:9;box-shadow:0 6px 0 #2b234833}#instx{justify-self:start;background:#efe6da;box-shadow:none}@container(orientation:landscape){#inst{left:auto;right:4cqw;top:auto;bottom:16px;width:40cqw}}</style>
