@@ -2,7 +2,7 @@
 
 A calm dragon-flying game for phone, computer and controller. Hatch a baby dragon in a garden, touch things, grow, and fly through twenty-three lands that react to you. Whatever you touch a lot of stays on your dragon for good.
 
-**Play:** https://jeffulya.github.io/slow-dragon/
+**Play:** https://jeffulya.github.io/wendraco/
 
 ## Install on a phone
 
