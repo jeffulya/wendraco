@@ -1,5 +1,6 @@
 // A small band that makes itself up as you fly. Each art style has its own scale and lead instrument.
 import {rng,clamp,lerp} from './noise.js';
+import {BR} from './breath.js';
 const hz=m=>440*Math.pow(2,(m-69)/12);
 //                 scale over D            chords (scale steps)              lead      beat
 const SONG=[
@@ -41,6 +42,7 @@ export class Audio{
     if(i===0&&!(bar&1)){const d=60/s.bpm*8.4;ch.forEach((n,j)=>{for(const e of[-6,6])this.tone(hz(this.note(n,-1)),t,d,.05,s.v==='synth'?'sawtooth':'triangle',{lp:s.v==='synth'?620:900,det:e,at:d*.32})});this.tone(hz(this.note(ch[0],-2)),t,d*.95,.17,'sine',{at:.25})}
     if(s.arp&&sec>=4){const n=ch[[0,1,2,1,0,2,1,2][i]];this.play(s.v,this.note(n,i%4===3?1:0),t,.045+.02*spd)}
     if(lead){const n=this.tune[bar&3][i];if(n!==null)this.play(s.v,this.note(n+(ch[0]>4?-1:0),s.v==='marimba'?0:1),t+(Math.random()*.012),.15*(i%4===0?1.15:.9))}
+    if(this.dv&&this.dvf>1&&sec>=2&&(i===2||i===6||this.dvf>4&&i===3)){const n=this.tune[(bar+1)&3][(i+3)&7]??ch[i%3];if((bar+i)%3)this.play(this.dv.v,this.note(n+(i>4?2:0),this.dv.p<1?-1:1),t+.02,.05+.012*this.dvf)}
     if((s.beat||this.tense)&&sec>=8&&sec<30||this.tense){if(i===0||(i===5&&spd>.4)||(this.tense&&i%2===0))this.tone(this.tense?74:62,t,.32,.26+this.tense*.2,'sine',{to:38});if(i===4)this.hiss(t,.16,.045+this.tense*.06,1900,{out:this.mus});if(i%2)this.hiss(t,.05,.018+.022*spd,7500,{type:'highpass',out:this.mus})}
   }
   wind(sp,low){if(!this.c)return;const t=this.c.currentTime;this.speed=sp;this.wg.gain.setTargetAtTime(.035+.20*sp*sp+low*.03,t,.18);this.wf.frequency.setTargetAtTime(230+1500*sp,t,.18)}
@@ -50,7 +52,7 @@ export class Audio{
   grow(){if(!this.c)return;const t=this.c.currentTime;[0,2,4,7,9].forEach((n,i)=>this.play('bell',this.note(n,0),t+i*.13,.13,this.fx));this.tone(hz(38),t,3.2,.26,'sine',{at:.8})}
   whoosh(p=1){if(!this.c)return;const t=this.c.currentTime;this.hiss(t,.55,.30*p,260,{to:1500,at:.45,q:1.1});this.hiss(t+.18,.5,.16*p,900,{to:180,at:.2})}
   boom(){if(!this.c)return;const t=this.c.currentTime;this.hiss(t,1.1,.30,700,{to:70,at:.05,q:.5});this.tone(90,t,.8,.34,'sine',{to:30,out:this.fx})}
-  sing(size){if(!this.c)return;const c=this.c,t=c.currentTime,f=hz(this.note(4,0))/Math.pow(size,.35);for(const[m,v,d]of[[1,.16,0],[1.5,.07,8],[2,.05,-6]]){const o=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();o.type='triangle';o.detune.value=d;o.frequency.setValueAtTime(f*m*.8,t);o.frequency.exponentialRampToValueAtTime(f*m*1.25,t+.5);o.frequency.exponentialRampToValueAtTime(f*m,t+1.1);o.frequency.exponentialRampToValueAtTime(f*m*.7,t+2);l.frequency.value=5;lg.gain.value=f*.018;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.25);g.gain.exponentialRampToValueAtTime(.0005,t+2.1);o.connect(g);g.connect(this.fx);o.start(t);l.start(t);o.stop(t+2.2);l.stop(t+2.2)}}
+  sing(size){if(!this.c)return;const V=this.dv;if(V){const t=this.c.currentTime,f=hz(this.note(4,0))*V.p/Math.pow(size,.3);for(let i=0;i<=V.n;i++){const m=Math.pow(2,V.m[i%4]/12),q=t+i*(.16+.10/V.p);this.tone(f*m*.9,q,.55+.5/V.p,.13/(1+.4*i),V.t,{lp:V.t==='sine'?4000:1500,to:f*m*(i%2?1.18:.86),at:.05,out:this.fx});if(V.n>2)this.tone(f*m*1.5,q+.04,.4,.04,'sine',{out:this.fx})}return}const c=this.c,t=c.currentTime,f=hz(this.note(4,0))/Math.pow(size,.35);for(const[m,v,d]of[[1,.16,0],[1.5,.07,8],[2,.05,-6]]){const o=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();o.type='triangle';o.detune.value=d;o.frequency.setValueAtTime(f*m*.8,t);o.frequency.exponentialRampToValueAtTime(f*m*1.25,t+.5);o.frequency.exponentialRampToValueAtTime(f*m,t+1.1);o.frequency.exponentialRampToValueAtTime(f*m*.7,t+2);l.frequency.value=5;lg.gain.value=f*.018;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.25);g.gain.exponentialRampToValueAtTime(.0005,t+2.1);o.connect(g);g.connect(this.fx);o.start(t);l.start(t);o.stop(t+2.2);l.stop(t+2.2)}}
   hit(p){if(!this.c)return;const t=this.c.currentTime;this.hiss(t,.6,.28*p,1600,{to:200,at:.04});this.tone(110,t,.5,.4*p,'sine',{to:36,out:this.fx});this.play('bell',this.note(4+(p*5|0),1),t,.16*p,this.fx)}
 
   // ---------- the sounds of touching things
@@ -74,7 +76,7 @@ export class Audio{
     else if(k==='baa'){this.tone(430*r,t,.36,.14*v,'sawtooth',{lp:1300,to:340,...o})}
     else if(k==='moo'){this.tone(150*r,t,.6,.18*v,'sawtooth',{lp:700,to:118,...o})}
     else{this.tone(170*f,t,.16,.28*v,'sine',{to:80*f,...o});this.hiss(t,.09,.09*v,800,{})}}
-  breath(k){if(!this.c||!this.sfx)return;const t=this.c.currentTime;if(t-(this.lb||0)<.09)return;this.lb=t;const f={fire:480,frost:3600,bloom:1500,bubble:900,spark:4600,wind:760,dust:2600}[k];this.hiss(t,.26,.17,f*(.85+Math.random()*.3),{to:f*.6,at:.2,q:k==='fire'?.5:.9});if(k==='fire')this.tone(70+Math.random()*20,t,.16,.12,'sine',{to:48,out:this.fx});if(k==='bubble'&&Math.random()<.5)this.tone(300+Math.random()*500,t,.07,.08,'sine',{to:900,out:this.fx});if((k==='dust'||k==='bloom')&&Math.random()<.35)this.play('kalimba',this.note(Math.random()*7|0,1),t,.06,this.fx)}
+  breath(k){if(!this.c||!this.sfx)return;const t=this.c.currentTime;if(t-(this.lb||0)<.09)return;this.lb=t;const f={fire:480,frost:3600,bloom:1500,bubble:900,spark:4600,wind:760,dust:2600}[k]||BR[k]?.f||900;this.hiss(t,.26,.17,f*(.85+Math.random()*.3),{to:f*.6,at:.2,q:k==='fire'?.5:.9});if(k==='fire')this.tone(70+Math.random()*20,t,.16,.12,'sine',{to:48,out:this.fx});if(k==='bubble'&&Math.random()<.5)this.tone(300+Math.random()*500,t,.07,.08,'sine',{to:900,out:this.fx});if((k==='dust'||k==='bloom')&&Math.random()<.35)this.play('kalimba',this.note(Math.random()*7|0,1),t,.06,this.fx)}
   light(){if(!this.c)return;const t=this.c.currentTime;this.ec=t-this.et<1.6?Math.min(this.ec+1,14):0;this.et=t;this.play('kalimba',this.note(this.ec+1,1),t,.13,this.fx)}
   kick(){if(!this.c)return;const t=this.c.currentTime;this.hiss(t,.42,.34,420,{to:2600,at:.12,q:.9});this.tone(120,t,.22,.26,'sine',{to:52,out:this.fx})}
 }

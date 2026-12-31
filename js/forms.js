@@ -2,6 +2,8 @@
 // with enough chance in it that no two turn out the same.
 import {T} from './gfx.js';
 import {clamp,lerp} from './noise.js';
+import {genome,scheme,PART,HPART,GROW,MAT,PATS,LEG} from './genome.js';
+import {nextBreath} from './breath.js';
 const P=Math.PI,W='#fffaf0';
 export const FORMS=['hatchling','nestling','youngling','fledgling','grown dragon','great dragon','elder dragon'];
 export const AG=[0,.17,.34,.52,.70,.86,1];               // how adult each form's build is
@@ -29,19 +31,27 @@ const shift=(h,dh,ds,dl)=>{C.set(h).getHSL(hsl);return'#'+C.setHSL((hsl.h+dh+1)%
 const HEAD=['brow','whisk','beard','frill','gem','tusk'],BODY=['shoulder','twin','fins','runes','barbs','collar'];
 // choose an influence: mostly what you did, partly luck
 export function sway(aff,not){const k=Object.keys(EL).filter(e=>e!==not),w=k.map(e=>Math.pow((aff?.[e]||0)+.35,1.35));let t=w.reduce((a,b)=>a+b)*R();for(let i=0;i<k.length;i++)if((t-=w[i])<=0)return k[i];return k[0]}
-export function evolve(look,form,aff){
-  const L=JSON.parse(JSON.stringify(look)),a=sway(aff),b=sway(aff,a),A=EL[a],B=EL[b],ex=L.ex=L.ex||[],bd=L.bd=L.bd||{len:1,fat:1,neck:1,tail:1,leg:1,span:1,head:1};L.form=form;L.el=[a,b];
-  // the build drifts its own way
-  for(const k in bd)bd[k]=clamp(bd[k]*rr(.90,1.13),.74,k==='span'||k==='tail'||k==='neck'?1.5:1.32);
-  // color: accents jump, the body follows, everything deepens with age
-  const p=L.pal,dk=form>=4?-.05:0;p[2]=shift(mix(p[2],A.c[0],.62),rr(-.03,.03),.1,0);p[3]=shift(mix(p[3],any([A.c[0],B.c[0],B.c[2]]),.52),rr(-.04,.04),.08,0);p[0]=shift(mix(p[0],any([A.c[0],A.c[1],B.c[1]]),rr(.26,.44)),rr(-.05,.05),.06,dk);p[1]=mix(p[1],B.c[2],.26);p[4]=mix(p[4],any([A.c[2],B.c[2]]),.6);
-  const has=t=>ex.some(q=>q.t===t),full=l=>ex.filter(q=>l.includes(q.t)).length>=(form<4?1:form<6?2:3),add=(t,el,o={})=>{const c=EL[el].c;ex.push({t,el,c:[shift(c[0],rr(-.03,.03),0,0),c[1],c[2]],n:R(),s:rr(.85,1.25),a:R(),b:R(),f:form,...o})},new1=(list,el)=>{if(full(list)){const i=ex.findIndex(q=>list.includes(q.t)&&q.t!=='mantle');if(i<0||R()<.35)return;ex.splice(i,1)}const l=list.filter(t=>!has(t));if(l.length)add(any(l),el)};
-  if(form===1){L.horn=any(A.horn);new1(HEAD,b)}
-  else if(form===2){L.tail=any(A.tail);L.back=any(B.back);new1(HEAD,a)}
-  else if(form===3){L.wing=any(A.wing);new1(BODY,b);if(R()<.5)L.horn=any(B.horn)}
-  else if(form===4){L.skin=any(A.skin);L.back=any(A.back);new1(BODY,a);new1(HEAD,b);add('spurs',b)}
-  else if(form===5){add('wing2',a,{w:any(R()<.5?A.wing:[L.wing])});if(R()<.55)L.tail=any(B.tail);if(R()<.7)add('tails',b,{k:any(B.tail)});new1(BODY,b);L.glow=Math.max(L.glow||0,.35)}
-  else{add('crown',a);add('wing3',b,{w:any(R()<.5?B.wing:[L.wing])});if(!has('tails'))add('tails',b,{k:any(B.tail)});add('mantle',b);add('light',a);new1(BODY,a);new1(HEAD,b);L.glow=Math.max(L.glow||0,.75);if(R()<.6)L.skin=any(B.skin)}
+export function evolve(look,form,aff,born){
+  const L=JSON.parse(JSON.stringify(look)),a=sway(aff),b=sway(aff,a),A=EL[a],B=EL[b],ex=L.ex=L.ex||[],bd=L.bd=L.bd||{len:1,fat:1,neck:1,tail:1,leg:1,span:1,head:1};L.form=form;L.el=[a,b];const g=L.g=L.g||genome(),w=1+.6*g.k;
+  // the build drifts its own way, further for the strange ones
+  for(const k in bd)bd[k]=clamp(bd[k]*rr(1-.12*w,1+.16*w),.74-.08*g.k,(k==='span'||k==='tail'||k==='neck'?1.5:1.32)+.14*g.k);
+  // color: small shifts most of the time, and now and then a whole new scheme
+  const p=L.pal,dk=form>=4?-.05:0;
+  if(form===(g.sc1??=2+(R()*2|0))||form===(g.sc2??=4+(R()*3|0))||form===1&&R()<.4){const q=scheme(any([A.c[0],B.c[0],A.c[2],p[2]]));for(let i=0;i<5;i++)p[i]=i===0||R()<.86?q[i]:mix(p[i],q[i],.5)}
+  else{p[2]=shift(mix(p[2],A.c[0],.55),rr(-.05,.05),.1,0);p[3]=shift(mix(p[3],any([A.c[0],B.c[0],B.c[2]]),.45),rr(-.06,.06),.08,0);p[0]=shift(mix(p[0],any([A.c[0],A.c[1],B.c[1]]),rr(.12,.34)),rr(-.06,.06),.06,dk);p[1]=mix(p[1],B.c[2],.2);p[4]=mix(p[4],any([A.c[2],B.c[2]]),.5)}
+  const has=t=>ex.some(q=>q.t===t),full=l=>ex.filter(q=>l.includes(q.t)).length>=(form<4?1:form<6?2:3),add=(t,el,o={})=>{const c=EL[el].c,own=R()<.5;ex.push({t,el,c:own?[p[2],p[0],p[4]]:[shift(c[0],rr(-.03,.03),0,0),c[1],c[2]],n:R(),s:rr(.85,1.25),a:R(),b:R(),f:form,...o})},new1=(list,el)=>{if(full(list)){const i=ex.findIndex(q=>list.includes(q.t));if(i<0||R()<.35)return;ex.splice(i,1)}const l=list.filter(t=>!has(t));if(l.length)add(any(l),el)};
+  const odd=()=>{const t=g.odd[L.on||0];if(!t)return;L.on=(L.on||0)+1;if(t==='insw')add('insw',a);else if(t==='longleg'){L.legL=2.1}else add(t,b)},wk=()=>any(R()<.42?[14,15,16,17,18,19]:R()<.5?A.wing:B.wing);
+  if(form===1){L.horn=any(A.horn);new1(HEAD,b);if(R()<.5)L.skin=any(PATS)}
+  else if(form===2){L.tail=any(A.tail);L.back=any(B.back);new1(HEAD,a);odd()}
+  else if(form===3){L.wing=g.pairs?wk():-1;new1(BODY,b);if(R()<.5)L.horn=any(B.horn);L.legs=g.legs;L.legk=g.legk;L.trail=g.trail;L.skin=any(R()<.6?PATS:A.skin)}
+  else if(form===4){L.back=any(A.back);if(R()<.75)new1(BODY,a);if(R()<.6)new1(HEAD,b);if(R()<.45)add('spurs',b);odd();if(g.pairs>1)add('wing2',a,{w:R()<.5?L.wing:wk()});if(R()<.5)L.skin=any(R()<.7?PATS:B.skin)}
+  else if(form===5){odd();if(g.k>1)odd();if(g.pairs>2)add('wing3',b,{w:R()<.4?L.wing:wk()});if(g.tails>1)add('tails',b,{k:any(R()<.5?[L.tail]:B.tail),m:Math.max(1,(g.tails-1)/2-(g.tails>5?1:0))});else if(R()<.5)L.tail=any(B.tail);if(R()<.5)new1(BODY,b);if(g.heads>1)L.heads=g.heads;L.glow=Math.max(L.glow||0,R()*.4)}
+  else{while(g.odd[L.on||0])odd();if(g.pairs>3)add('wing4',a,{w:R()<.4?L.wing:wk()});const t=ex.find(q=>q.t==='tails');if(t)t.m=(g.tails-1)/2;for(const k of['crown','mantle','light','runes'])if(g.regal[k]&&!has(k)&&(k!=='light'||g.pairs))add(k,k==='mantle'?b:a);if(R()<.6)new1(BODY,a);if(R()<.6)new1(HEAD,b);L.glow=Math.max(L.glow||0,R()*.8)}
+  // its wonders arrive one by one
+  for(const s of g.sig)if(s.f===form){if(s.k==='mat')L.skin=MAT[s.t];else if(s.k==='life')add('grow',b,{k:s.t});(L.sig=L.sig||[]).push(s)}
+  if((L.sig||[]).some(s=>s.k==='mat'))L.skin=MAT[L.sig.find(s=>s.k==='mat').t];
+  L.gloss=[19,23,24].includes(L.skin)?1:L.skin===18?.8:(R()<.25?R():L.gloss||0);
+  nextBreath(L,form,aff,a,b,born);
     // what is already there grows with you
   for(const q of ex)if(q.f<form)q.s*=rr(1.05,1.2);
   return L}
@@ -54,9 +64,9 @@ const HD={
  gem:(k,q,z)=>{k.lathe(0,.46,-.72,[[.0,-.06],[.15*z,.05],[.09*z,.22*z],[0,.30*z]],q.c[0],{n:6,g:2,e:.65,rx:-.5});for(const s of[-1,1])k.sph(s*.17,.50,-.50,.055*z,q.c[2],{e:.9,w:8,h:6})},
  tusk:(k,q,z)=>{for(const s of[-1,1])for(let i=0;i<1+(q.n>.5);i++)k.tube([[s*(.30+.05*i),-.16,-.95+.3*i],[s*(.52+.1*q.a),-.30,-1.15+.3*i],[s*(.55+.12*q.a),.02+.25*q.b,-1.45-.25*z+.3*i]],t=>.085*z*(1-t*.8),['#fff1cf',W],{sm:4,m:7,g:.8})},
  crown:(k,q,z)=>{const n=7+2*Math.floor(q.n*4);for(let i=0;i<n;i++){const u=i/(n-1)-.5,a=u*(2.5+q.a),l=(1.75-2.0*u*u)*q.s;if(q.b<.5)k.tube([[Math.sin(a)*.42,.10+Math.cos(a)*.40,-.05],[Math.sin(a)*(.6+.5*l),.10+Math.cos(a)*(.5+.55*l),.25+.35*l],[Math.sin(a)*(.6+.75*l),.10+Math.cos(a)*(.5+1.05*l),.35+.35*l+.4*q.a]],t=>.12*(1-t*.9),[q.c[1],i%2?q.c[0]:q.c[2]],{sm:4,m:7,g:1,e:.25});else k.at(Math.sin(a)*.40,.10+Math.cos(a)*.38,0,{rz:-a,rx:.62},r=>r.lathe(0,0,0,[[.09,0],[.13,l*.55],[0,l*1.15]],[q.c[0],i%2?W:q.c[2]],{n:6,g:1.6,e:.5}))}k.tor(0,.95+.25*q.a,.35,.85,.045,q.c[2],{rx:P/2-.5,e:1,n:34,m:6});for(let i=0;i<8;i++){const a=i*.785;k.sph(Math.cos(a)*.85,.95+.25*q.a+Math.sin(a)*.42,.35+Math.sin(a)*.74,.075,i%2?q.c[0]:W,{e:1,w:7,h:5})}}};
-export const headEx=(k,L)=>{const z=.72+.09*(L.form||0);for(const q of L.ex||[])HD[q.t]?.(k,q,z)};
+export const headEx=(k,L,c)=>{const z=.72+.09*(L.form||0);for(const q of L.ex||[]){HD[q.t]?.(k,q,z);HPART[q.t]?.(k,c,z*.92,q)}};
 export function bodyEx(k,L,x){const z=.70+.10*(L.form||0),{put,at,S,NN,WING,TAIL,sp,ch,c}=x,H=P/2;
- for(const q of L.ex||[]){const f=q.c;
+ for(const q of L.ex||[]){const f=q.c;PART[q.t]?.(k,x,z,q);if(q.t==='grow')GROW[q.k]?.(k,x,z);
   if(q.t==='shoulder')for(const s of[-1,1])for(let i=0;i<3+Math.floor(q.n*3);i++)put(.25+.035*i,H-s*(.62+.12*(i%2)),{},r=>q.b<.5?r.lathe(0,-.08,0,[[.13*z,0],[.10*z,.4*q.s*z],[0,(.95-.12*i)*q.s*z]],[f[1],f[0]],{n:7,rx:.55+.2*q.a,rz:-s*.35,g:.8}):r.leaf(0,-.05,0,(1.25-.14*i)*q.s*z,.26*z,[f[0],f[2]],{rx:-.62,ry:-s*.4,cup:.4,cu:.3,fl:.03}));
   else if(q.t==='twin')for(let i=0;i<13;i++)for(const s of[-1,1]){const u=.10+i*.062,m=Math.sin((i+1)/14*P)*.8+.25;put(u,H-s*(.42+.16*q.a),{},r=>q.b<.5?r.cone(0,-.05,0,.085*m*z,(.5+.4*q.n)*m*q.s*z,[f[0],f[2]],{rx:.62,rz:-s*.28,b:0,n:7}):r.leaf(0,-.04,0,(.65+.4*q.n)*m*q.s*z,.12*z,[f[0],f[1]],{rx:-.66,ry:-s*.35,cu:.3,cup:.3,fl:.03}))}
   else if(q.t==='fins')for(let i=0;i<3+Math.floor(q.n*3);i++)for(const s of[-1,1])put(.52+i*.105,s>0?.10:P-.10,{},r=>r.leaf(0,-.05,0,(1.25-.17*i)*q.s*z,(.24+.12*q.a)*z,[f[0],f[2]],{rx:-.35-.3*q.b,cup:.12,fl:.045,sh:t=>Math.pow(Math.sin(Math.pow(t,.6)*P),.8)+.03}));
@@ -66,6 +76,6 @@ export function bodyEx(k,L,x){const z=.70+.10*(L.form||0),{put,at,S,NN,WING,TAIL
   else if(q.t==='spurs')for(const u of[.325,.60])for(const s of[-1,1])put(u,s>0?-.35:P+.35,{},r=>r.cone(0,-.05,.12,.10*z,.62*q.s*z,[f[1],f[0]],{rx:1.0,b:0,n:7}));
   else if(q.t==='mantle'){for(let i=0;i<30;i++){const u=.10+.20*(i/30),a=H+(((i*7)%11)/10-.5)*3.2;put(u,a,{},r=>r.leaf(0,-.05,0,(1.15-.4*(i/30))*q.s,.24,[f[0],i%3?f[2]:W],{rx:-.34-.10*(i%3),cu:-.25-.3*q.b,cup:.35,e:.3,fl:.045,n:5}))}for(let i=0;i<6;i++){const u=.2+i*.1;put(u,-H,{},r=>r.sph(0,0,0,.10,f[2],{e:1,w:8,h:6}))}}
   else if(q.t==='tails'){// extra tails, each bead tied to its own joint so they stream and lash with the real one
-   const n=q.f>5&&q.n>.4?2:1,U0=.60;for(const s of[-1,1])for(let m=0;m<n;m++){for(let i=0;i<15;i++){const t=i/14,u=lerp(U0,1,t),r0=S(U0,0)[2],off=t*t*(1.0+.55*q.a+.7*m)*z;at(u,1,0,b=>{const y=off*(.35+.5*m)*(q.b-.3);b.ell(s*off,y,0,r0*(1-t*.80)*.72,r0*(1-t*.80)*.72,.26+.1*(1-t),t>.55?f[0]:c.A,{t:t>.55?0:1,w:9,h:7})})}at(1,1,0,b=>b.at(s*(1.0+.55*q.a+.7*m)*z,(1.0+.55*q.a+.7*m)*z*(.35+.5*m)*(q.b-.3),.1,{s:.62*z},w=>TAIL[q.k]?.(w,{...c,C:f[0],G:f[2]})))}}
+   const n=q.m||(q.f>5&&q.n>.4?2:1),U0=.60;for(const s of[-1,1])for(let m=0;m<n;m++){for(let i=0;i<15;i++){const t=i/14,u=lerp(U0,1,t),r0=S(U0,0)[2],off=t*t*(1.0+.55*q.a+.7*m)*z;at(u,1,0,b=>{const y=off*(.35+.5*m)*(q.b-.3);b.ell(s*off,y,0,r0*(1-t*.80)*.72,r0*(1-t*.80)*.72,.26+.1*(1-t),t>.55?f[0]:c.A,{t:t>.55?0:1,w:9,h:7})})}at(1,1,0,b=>b.at(s*(1.0+.55*q.a+.7*m)*z,(1.0+.55*q.a+.7*m)*z*(.35+.5*m)*(q.b-.3),.1,{s:.62*z},w=>TAIL[q.k]?.(w,{...c,C:f[0],G:f[2]})))}}
  }}
-export function wings(k,L,x){const{WING,sp,ch,c,NN}=x,out=[];for(const q of L.ex||[])if(q.t==='light')out.push({u:.36,s:1,ry:.04,w:20,c:{...c,W:q.c[2],C:q.c[0],A:c.A}});else if(q.t==='wing2'||q.t==='wing3'){const two=q.t==='wing2',s=(two?.66:.46)*(.92+.16*q.a);out.push({u:two?.47:.64,ry:two?.22:.42,s,w:q.w,c:{...c,W:q.c[0],C:q.c[2],A:c.A}})}return out}
+export function wings(k,L,x){const{c}=x,out=[];for(const q of L.ex||[])if(q.t==='light')out.push({u:.36,s:1,ry:.04,w:20,c:{...c,W:q.c[2],C:q.c[0],A:c.A}});else if(q.t==='insw')out.push({u:.40,ry:-.25,s:.62,w:14,c:{...c,W:q.c[2],C:q.c[0]}});else if(q.t==='wing2'||q.t==='wing3'||q.t==='wing4'){const i=+q.t[4]-2,s=[.72,.54,.42][i]*(.90+.24*q.a);out.push({u:[.47,.64,.78][i],ry:[.22,.42,.55][i],s,w:q.w,c:{...c,W:q.c[0],C:q.c[2],A:c.A}})}return out}

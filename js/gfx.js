@@ -52,14 +52,14 @@ export class View{
     const n=this.shN=2048,d=new T.DepthTexture(n,n,T.UnsignedIntType);d.compareFunction=T.LessEqualCompare;d.magFilter=d.minFilter=T.LinearFilter;this.rt=new T.WebGLRenderTarget(n,n,{depthTexture:d,format:T.RGBAFormat});U.uSh.value=d;
     this.lc=new T.OrthographicCamera(-1,1,1,-1,1,2000);this.scale=1;this.fsS=new T.Scene();this.fsC=new T.OrthographicCamera(-1,1,1,-1,0,1);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));this.fs=new T.Mesh(g);this.fs.frustumCulled=false;this.fsS.add(this.fs);
     // the sky: a clean gradient, a big soft sun or moon, and one idea per land
-    const sky=new T.Mesh(g.clone(),mat(`out vec3 vD;uniform mat4 uIV;void main(){gl_Position=vec4(position.xy,.99999,1.);vec4 a=uIV*vec4(position.xy,1.,1.);vD=a.xyz/a.w-uCam;}`,`in vec3 vD;void main(){vec3 d=normalize(vD);vec3 c=skyG(d);float m=dot(d,uL);int k=int(uKind+.5);float y=d.y;
+    const sky=new T.Mesh(g.clone(),mat(`out vec3 vD;uniform mat4 uIV;void main(){gl_Position=vec4(position.xy,.99999,1.);vec4 a=uIV*vec4(position.xy,1.,1.);vD=a.xyz/a.w-uCam;}`,`in vec3 vD;float vw(vec2 s,vec2 m,vec2 o){return mix(vn(s*m+o),vn((s-vec2(6.28318,0.))*m+o),smoothstep(2.2,3.14159,s.x));}vec3 aur(float X,float y){float x=X*2.+vn(vec2(X*3.,uT*.05))*1.5;float b=vn(vec2(x*2.,uT*.12)),h=.22+.16*b;float r=smoothstep(h,h+.03,y)*exp(-(y-h)*7.)*(.55+.45*vn(vec2(x*24.,uT*.6)));return mix(vec3(.15,1.,.6),vec3(.65,.25,1.),clamp((y-h)*3.,0.,1.))*r;}void main(){vec3 d=normalize(vD);vec3 c=skyG(d);float m=dot(d,uL);int k=int(uKind+.5);float y=d.y;
  vec2 sp=vec2(atan(d.x,d.z),asin(clamp(d.y,-1.,1.)));
  if(k==1||k==2||k==5){vec2 q=sp*vec2(26.,30.);vec2 i=floor(q),f=fract(q)-.5;vec2 h=h22(i+3.7);float r=length((f-(h-.5)*.6)*vec2(max(cos(sp.y),.25),1.)),s=.035+.09*pow(h.x,9.);float w=fwidth(q.y)*.8;c+=vec3(1.,.95,.85)*smoothstep(s+w,s-w*.3,r)*step(.45,h.y)*(.6+.4*sin(uT*2.+h.x*40.))*(k==5?1.:smoothstep(.02,.2,y));}
- if(k==2){float x=sp.x*2.+vn(vec2(sp.x*3.,uT*.05))*1.5;float b=vn(vec2(x*2.,uT*.12)),h=.22+.16*b;float r=smoothstep(h,h+.03,y)*exp(-(y-h)*7.)*(.55+.45*vn(vec2(x*24.,uT*.6)));c+=mix(vec3(.15,1.,.6),vec3(.65,.25,1.),clamp((y-h)*3.,0.,1.))*r*1.0;}
+ if(k==2)c+=mix(aur(sp.x,y),aur(sp.x-6.28318,y),smoothstep(2.2,3.14159,sp.x));
  if(k==3){float a=atan(dot(d,normalize(cross(uL,vec3(0.,1.,0.)))),d.y-uL.y);float r=smoothstep(-.05,.05,sin(a*14.+uT*.06));c=mix(c,c*1.10+uSunC*.05,r*smoothstep(-.02,.2,y)*.7);}
- if(k==4){float s=vn(sp*vec2(2.,7.)+vec2(uT*.01,0.))*.6+y*2.4;float b=abs(fract(s*2.2)-.5)*2.;c=mix(c,mix(uSunC,uSkyT*1.2,.4),smoothstep(.62,.66,b)*.28*smoothstep(0.,.15,y));}
- if(k==5){float n=vn(sp*2.2+7.)*.6+vn(sp*5.+vec2(uT*.01,3.))*.4;c+=mix(vec3(.5,.1,.8),vec3(.05,.5,.9),vn(sp*1.3))*smoothstep(.45,.8,n)*.55;}
- if(k==6){vec2 q=vec2(sp.x*5.,y*9.);float ch=step(.5,fract((floor(q.x)+floor(q.y))*.5));c=mix(c,c*1.12+vec3(.03),ch*smoothstep(.02,.3,y));}
+ if(k==4){float s=vw(sp,vec2(2.,7.),vec2(uT*.01,0.))*.6+y*2.4;float b=abs(fract(s*2.2)-.5)*2.;c=mix(c,mix(uSunC,uSkyT*1.2,.4),smoothstep(.62,.66,b)*.28*smoothstep(0.,.15,y));}
+ if(k==5){float n=vw(sp,vec2(2.2),vec2(7.))*.6+vw(sp,vec2(5.),vec2(uT*.01,3.))*.4;c+=mix(vec3(.5,.1,.8),vec3(.05,.5,.9),vw(sp,vec2(1.3),vec2(0.)))*smoothstep(.45,.8,n)*.55;}
+ if(k==6){vec2 q=vec2(sp.x*5.0930,y*9.);float ch=step(.5,fract((floor(q.x)+floor(q.y))*.5));c=mix(c,c*1.12+vec3(.03),ch*smoothstep(.02,.3,y));}
  float sr=uSunR,ang=acos(clamp(m,-1.,1.));if(sr>0.){float w=max(fwidth(ang),.0008);c+=uSunC*exp(-ang*5.)*.18;c=mix(c,uSunC*1.25,smoothstep(sr+w,sr-w,ang));}
  if(uUnder>.5)c=uWc*mix(.85,1.6,smoothstep(-.6,.8,d.y));
  O=outc(c,1.);}`,{u:{uIV:this.iv={value:new T.Matrix4()}},dw:false}));sky.frustumCulled=false;sky.renderOrder=50;this.scene.add(sky);
