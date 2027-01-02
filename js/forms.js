@@ -31,7 +31,7 @@ const shift=(h,dh,ds,dl)=>{C.set(h).getHSL(hsl);return'#'+C.setHSL((hsl.h+dh+1)%
 const HEAD=['brow','whisk','beard','frill','gem','tusk'],BODY=['shoulder','twin','fins','runes','barbs','collar'];
 // choose an influence: mostly what you did, partly luck
 export function sway(aff,not){const k=Object.keys(EL).filter(e=>e!==not),w=k.map(e=>Math.pow((aff?.[e]||0)+.35,1.35));let t=w.reduce((a,b)=>a+b)*R();for(let i=0;i<k.length;i++)if((t-=w[i])<=0)return k[i];return k[0]}
-export const offer=(look,aff,born)=>{const a=sway(aff);return pickBreath(look,a,sway(aff,a),born)};
+export const offer=(look,aff,born,seen)=>{const a=sway(aff);return pickBreath(look,a,sway(aff,a),born,seen)};
 // ch: what you chose for its breath. Left out, chance decides
 export function evolve(look,form,aff,born,ch){
   const L=JSON.parse(JSON.stringify(look)),a=sway(aff),b=sway(aff,a),A=EL[a],B=EL[b],ex=L.ex=L.ex||[],bd=L.bd=L.bd||{len:1,fat:1,neck:1,tail:1,leg:1,span:1,head:1};L.form=form;L.el=[a,b];const g=L.g=L.g||genome(),w=1+.6*g.k;

@@ -1,18 +1,18 @@
-// What a throw does belongs to the dragon, not to the thing it throws. Each kind of dragon changes the world its own way, always.
+// What its magic does belongs to the dragon. Each kind of dragon changes the world its own way, always.
 import {T,U} from './gfx.js';
 import {STAIN} from './things5.js';
 const R=Math.random,any=a=>a[R()*a.length|0],rnd=(x=1)=>(R()-.5)*2*x;
 // k: kind, b: the older effect it builds on, w: in a word, d: what it does. C colors, p particle, pid ground pattern, look: how things look afterwards
 export const THROW={
- serpent:{k:'paint',w:'paint',d:'Whatever it throws splashes new colors over everything.',C:['#ff4a7e','#ffb52e','#ffe14d','#3fd07a','#3fa7f5','#b678f0'],p:4,e:.5,st:[1,.45,.65,.05],pid:7,look:8,snd:'splash'},
- drake:{k:'tfire',b:'fire',w:'fireballs',d:'Whatever it throws becomes a fireball and sets things burning.',C:['#fff3b0','#ffb02e','#ff5a1e'],p:5,e:1,st:[.16,.07,.06,.1],pid:3,look:1,snd:'drum'},
- fluff:{k:'tbloom',b:'bloom',w:'spring',d:'Wherever its throws land, flowers and trees shoot up and everything grows.',C:['#ff8fc0','#ffe14d','#ffffff','#8fe06a'],p:7,e:.3,st:[.55,.85,.40,.02],pid:4,look:3,snd:'leaf'},
- thorn:{k:'boulder',b:'smash',w:'boulders',d:'Whatever it throws turns into a boulder that knocks everything down.',C:['#d9cfc0','#a89c8c','#fff1cf'],p:8,e:0,st:[.56,.50,.46,0],pid:1,look:5,snd:'stone'},
- shade:{k:'neon',b:'spark',w:'lightning',d:'Its throws send lightning leaping about and leave the world glowing neon.',C:['#ffffff','#28e0ff','#ff4fd8','#a98bff'],p:3,e:1,st:[.09,.05,.24,.1],pid:5,look:7,snd:'zap'},
- gryph:{k:'twind',b:'wind',w:'whirlwinds',d:'Its throws burst into whirlwinds that carry everything off.',C:['#ffffff','#dff1f5','#bfe6d8'],p:1,e:.4,st:[.66,.84,.56,.02],pid:12,look:13,snd:'leaf'},
- moth:{k:'tsweet',b:'sweet',w:'sweets',d:'Whatever its throws touch turns into sweets.',C:['#ff9ee0','#fff8ec','#b9f0e0','#ffd23f'],p:3,e:.6,st:[1,.72,.88,.05],pid:6,look:9,snd:'jelly'},
- manta:{k:'tfrost',b:'frost',w:'ice',d:'Its throws freeze the land and raise great spikes of ice.',C:['#ffffff','#bfefff','#8fd0ff'],p:2,e:.7,st:[.78,.92,1,.06],pid:2,look:2,snd:'glass'},
- wisp:{k:'float',b:'dust',w:'weightlessness',d:'Its throws make things weightless, and they drift off glowing like stars.',C:['#ffe14d','#b08fff','#7fe9ff','#ffffff'],p:3,e:1,st:[.16,.10,.38,.2],pid:8,look:10,snd:'bell'}};
+ serpent:{k:'paint',w:'paint',d:'Its magic pours out in ribbons of color and repaints everything it touches.',C:['#ff4a7e','#ffb52e','#ffe14d','#3fd07a','#3fa7f5','#b678f0'],p:4,e:.5,st:[1,.45,.65,.05],pid:7,look:8,snd:'splash'},
+ drake:{k:'tfire',b:'fire',w:'fireballs',d:'Its magic roars out as fireballs and sets things burning.',C:['#fff3b0','#ffb02e','#ff5a1e'],p:5,e:1,st:[.16,.07,.06,.1],pid:3,look:1,snd:'drum'},
+ fluff:{k:'tbloom',b:'bloom',w:'spring',d:'Its magic spins out as petals. Where they land, flowers and trees shoot up and everything grows.',C:['#ff8fc0','#ffe14d','#ffffff','#8fe06a'],p:7,e:.3,st:[.55,.85,.40,.02],pid:4,look:3,snd:'leaf'},
+ thorn:{k:'boulder',b:'smash',w:'boulders',d:'Its magic wakes old stone and hurls boulders that knock everything down.',C:['#d9cfc0','#a89c8c','#fff1cf'],p:8,e:0,st:[.56,.50,.46,0],pid:1,look:5,snd:'stone'},
+ shade:{k:'neon',b:'spark',w:'lightning',d:'Its magic leaps about as lightning and leaves the world glowing neon.',C:['#ffffff','#28e0ff','#ff4fd8','#a98bff'],p:3,e:1,st:[.09,.05,.24,.1],pid:5,look:7,snd:'zap'},
+ gryph:{k:'twind',b:'wind',w:'whirlwinds',d:'Its magic flies out as feathers of wind and whirls everything away.',C:['#7fe3d0','#eafff8','#58bfe0'],p:1,e:.4,st:[.66,.84,.56,.02],pid:12,look:13,snd:'leaf'},
+ moth:{k:'tsweet',b:'sweet',w:'sweets',d:'Its magic bounces out as candy and turns whatever it touches into sweets.',C:['#ff9ee0','#fff8ec','#b9f0e0','#ffd23f'],p:3,e:.6,st:[1,.72,.88,.05],pid:6,look:9,snd:'jelly'},
+ manta:{k:'tfrost',b:'frost',w:'ice',d:'Its magic glides out as snowflakes, freezes the land and raises great spikes of ice.',C:['#ffffff','#bfefff','#8fd0ff'],p:2,e:.7,st:[.78,.92,1,.06],pid:2,look:2,snd:'glass'},
+ wisp:{k:'float',b:'dust',w:'weightlessness',d:'Its magic wanders out as stars. What they touch grows weightless and drifts off glowing.',C:['#ffe14d','#b08fff','#7fe9ff','#ffffff'],p:3,e:1,st:[.16,.10,.38,.2],pid:8,look:10,snd:'bell'}};
 export const TK={};for(const p in THROW){const t=THROW[p];TK[t.k]=t;STAIN[t.k]=t.st}
 // what one thing does when a throw reaches it. Returns the older effect to go on with, or nothing when it is all done here
 export function hitBy(P,e,t,x,y,z){const G=P.G,D=G.dragon,S=D.size,Sb=D.bs,A=D.age,w=G.world,d=e.d,need=d.T*e.s,small=need<=S*(1.2+1.6*A),mid=need<=S*(2+3*A),cx=e.x,cy=e.y+d.m.cy*e.s*(e.flip?-1:1),cz=e.z,big=d.decor||d.L>3,puff=(n,o={})=>G.bits.burst(cx,cy,cz,t.C,{n:Math.min(34,n+e.r*2),sp:5+e.r,up:4,s:.25+Math.min(4,e.r*.10)+S*.05,k:t.p,l:1.1,g:t.p===4?16:3,dr:1.3,sd:e.r*.6,e:t.e,...o});
