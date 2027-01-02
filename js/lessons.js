@@ -2,10 +2,11 @@
 import {T} from './gfx.js';
 import {clamp} from './noise.js';
 import {PLANS} from './dragon.js';
+import {THROW} from './throws.js';
 const BR={fire:'fire. It chars things, and flowers grow back',frost:'frost. Frozen things shatter, and water turns to ice',bloom:'blossom. It makes things grow and flower',bubble:'bubbles. They lift things into the air',spark:'lightning. It leaps from one thing to the next',wind:'a gale. It sends everything flying',dust:'stardust. It turns things into other things'};
 export class Lessons{
   constructor(G){this.G=G;this.on=0;const $=i=>document.getElementById(i);this.el=$('less');this.t=$('ltxt');this.k=$('lkey');this.h=$('lhand');this.b=$('lbar2');$('lskip').onclick=()=>this.stop(1)}
-  start(){const G=this.G,P=G.play;G.shutSay();this.on=1;this.h.hidden=false;this.i=-1;this.el.hidden=false;const D=G.dragon;let y0=0,yw=0;const br=PLANS[P.run.plan].breath;
+  start(){const G=this.G,P=G.play;G.shutSay();this.on=1;this.h.hidden=false;this.i=-1;this.el.hidden=false;const D=G.dragon;let y0=0,yw=0;const br=P.br,tw=THROW[P.run.plan].d;
     // text for touch, keys, controller; the gesture to show; what counts as done
     this.L=[
      ['Turn left and right',['Drag your thumb sideways','Left and right arrows','Left stick'],'drag',()=>{this.a=(this.a||0)+(D.wy<-.9?1:0);this.c=(this.c||0)+(D.wy>.9?1:0);return Math.min(1,this.a/22)*.5+Math.min(1,this.c/22)*.5}],
@@ -14,8 +15,8 @@ export class Lessons{
      ['Hurry',['Press and hold a second finger','Hold Space','Hold RT'],'two',()=>{this.a=(this.a||0)+(G.input.surge>.5?1/60:0);return this.a/1.1}],
      ['Slow down',['Hold the wing button, or tap it once to stay slow. You turn tighter too','Hold Shift. You turn tighter too','Hold LT. You turn tighter too'],'slow',()=>{this.a=(this.a||0)+(G.input.slow>.5?1/60:0);return this.a/1.1}],
      ['Pull things in',['Double-tap anywhere','Press F','Press X'],'dbl',()=>P.did==='pull'&&G.phys.wn>1?1:0,()=>this.scatter(16)],
-     ['Throw what you carry',['Tap the throw button. Each kind of thing does something different','Press G. Each kind of thing does something different','Click the right stick. Each kind of thing does something different'],'throw',()=>P.did==='throw'?1:0,()=>{if(G.phys.wn<3)this.scatter(12,1)}],
-     ['Breathe '+br.split(' ')[0].replace('spark','lightning').replace('dust','stardust').replace('bloom','blossom').replace('bubble','bubbles').replace('wind','wind'),['Hold the breath button. Yours is '+BR[br],'Hold B. Yours is '+BR[br],'Hold B. Yours is '+BR[br]],'breath',()=>{this.a=(this.a||0)+(P.brT>0?1/60:0);return this.a/1.1},()=>this.target()],
+     ['Throw what you carry',['Tap the throw button. '+tw,'Press G. '+tw,'Click the right stick. '+tw],'throw',()=>P.did==='throw'?1:0,()=>{if(G.phys.wn<3)this.scatter(12,1)}],
+     ['Breathe',['Hold the breath button. Yours is '+(BR[br]||'changing things'),'Hold B. Yours is '+(BR[br]||'changing things'),'Hold B. Yours is '+(BR[br]||'changing things')],'breath',()=>{this.a=(this.a||0)+(P.brT>0?1/60:0);return this.a/1.1},()=>this.target()],
      ['Roll',['Flick a second finger sideways, or slide your thumb across the flame or wing button. What you carry flies ahead','Q or E, even while you breathe. What you carry flies ahead','LB or RB, even while you breathe. What you carry flies ahead'],'fr',()=>P.did&&P.did[0]==='r'?1:0,()=>{this.target();if(G.phys.wn<4)this.scatter(10,1)}],
      ['Whip around',['Flick down. What you carry is slung out in an arc','Press X. What you carry is slung out in an arc','Stick down and Y. What you carry is slung out in an arc'],'fd',()=>P.did==='whip'?1:0],
      ['Loop',['Flick up. What you carry bursts out all around','Press R. What you carry bursts out all around','Press Y. What you carry bursts out all around'],'fu',()=>P.did==='loop'?1:0]];

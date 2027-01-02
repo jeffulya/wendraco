@@ -3,7 +3,7 @@
 import {T} from './gfx.js';
 import {clamp,lerp} from './noise.js';
 import {genome,scheme,PART,HPART,GROW,MAT,PATS,LEG} from './genome.js';
-import {nextBreath} from './breath.js';
+import {pickBreath,setBreath} from './breath.js';
 const P=Math.PI,W='#fffaf0';
 export const FORMS=['hatchling','nestling','youngling','fledgling','grown dragon','great dragon','elder dragon'];
 export const AG=[0,.17,.34,.52,.70,.86,1];               // how adult each form's build is
@@ -31,7 +31,9 @@ const shift=(h,dh,ds,dl)=>{C.set(h).getHSL(hsl);return'#'+C.setHSL((hsl.h+dh+1)%
 const HEAD=['brow','whisk','beard','frill','gem','tusk'],BODY=['shoulder','twin','fins','runes','barbs','collar'];
 // choose an influence: mostly what you did, partly luck
 export function sway(aff,not){const k=Object.keys(EL).filter(e=>e!==not),w=k.map(e=>Math.pow((aff?.[e]||0)+.35,1.35));let t=w.reduce((a,b)=>a+b)*R();for(let i=0;i<k.length;i++)if((t-=w[i])<=0)return k[i];return k[0]}
-export function evolve(look,form,aff,born){
+export const offer=(look,aff,born)=>{const a=sway(aff);return pickBreath(look,a,sway(aff,a),born)};
+// ch: what you chose for its breath. Left out, chance decides
+export function evolve(look,form,aff,born,ch){
   const L=JSON.parse(JSON.stringify(look)),a=sway(aff),b=sway(aff,a),A=EL[a],B=EL[b],ex=L.ex=L.ex||[],bd=L.bd=L.bd||{len:1,fat:1,neck:1,tail:1,leg:1,span:1,head:1};L.form=form;L.el=[a,b];const g=L.g=L.g||genome(),w=1+.6*g.k;
   // the build drifts its own way, further for the strange ones
   for(const k in bd)bd[k]=clamp(bd[k]*rr(1-.12*w,1+.16*w),.74-.08*g.k,(k==='span'||k==='tail'||k==='neck'?1.5:1.32)+.14*g.k);
@@ -51,7 +53,7 @@ export function evolve(look,form,aff,born){
   for(const s of g.sig)if(s.f===form){if(s.k==='mat')L.skin=MAT[s.t];else if(s.k==='life')add('grow',b,{k:s.t});(L.sig=L.sig||[]).push(s)}
   if((L.sig||[]).some(s=>s.k==='mat'))L.skin=MAT[L.sig.find(s=>s.k==='mat').t];
   L.gloss=[19,23,24].includes(L.skin)?1:L.skin===18?.8:(R()<.25?R():L.gloss||0);
-  nextBreath(L,form,aff,a,b,born);
+  setBreath(L,form,ch||(R()<.55&&(L.brl||1)<3?'keep':pickBreath(L,a,b,born)),born);
     // what is already there grows with you
   for(const q of ex)if(q.f<form)q.s*=rr(1.05,1.2);
   return L}

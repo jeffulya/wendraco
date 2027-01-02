@@ -9,10 +9,10 @@ export const U={uT:{value:0},uL:V(.4,.8,.3),uSun:C('#fff'),uSkyT:C('#58b8ff'),uS
   uSh:{value:null},uShM:{value:new T.Matrix4()},uShK:{value:1},uShC:V(),uShR:{value:100},
   uCam:V(),uDr:V(),uDrR:{value:6},uCamD:{value:20},uFadeOn:{value:1},
   uWat:{value:new T.Vector4(-1e5,0,0,0)},uWc:C('#1f8fb0'),uWs:C('#7fe0ea'),uUnder:{value:0},
-  uBend:{value:null},uBendW:{value:new T.Vector4(0,0,120,0)},uWave:{value:null},uPaint:{value:null},uPaintW:{value:new T.Vector4(0,0,800,0)},
+  uBend:{value:null},uBendW:{value:new T.Vector4(0,0,120,0)},uWave:{value:null},uPaint:{value:null},uPCol:{value:null},uPPat:{value:null},uPs:{value:1},uPaintW:{value:new T.Vector4(0,0,800,0)},
   uRes:{value:new T.Vector2(1,1)}};
 export const HEAD=`precision highp float;precision highp int;
-uniform float uT,uFogD,uGlow,uRim,uExp,uShK,uShR,uDrR,uCamD,uFadeOn,uUnder,uKind,uSunR;uniform vec3 uL,uSun,uSkyT,uSkyH,uAmb,uGnd,uFogC,uSunC,uShC,uCam,uDr,uWc,uWs;uniform mat4 uShM;uniform vec4 uWat,uBendW,uPaintW;uniform vec2 uRes;uniform sampler2D uBend,uWave,uPaint;
+uniform float uT,uFogD,uGlow,uRim,uExp,uShK,uShR,uDrR,uCamD,uFadeOn,uUnder,uKind,uSunR;uniform vec3 uL,uSun,uSkyT,uSkyH,uAmb,uGnd,uFogC,uSunC,uShC,uCam,uDr,uWc,uWs;uniform mat4 uShM;uniform vec4 uWat,uBendW,uPaintW;uniform vec2 uRes;uniform sampler2D uBend,uWave,uPaint,uPCol,uPPat;uniform float uPs;
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 vec2 h22(vec2 p){vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));p3+=dot(p3,p3.yzx+33.33);return fract((p3.xx+p3.yz)*p3.zy);}
